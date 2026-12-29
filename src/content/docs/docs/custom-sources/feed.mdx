@@ -31,9 +31,9 @@ import second from '/public/examples/custom-sources/page-2.json?raw';
 
 <Code code={definition} lang="json" title="feed.imonossource" />
 
-`response.type` を `json` にすると、`parser.items` には CSS セレクターの代わりに配列のパスを書きます。応答全体から `videos` を選び、配列の各要素を 1 件の作品として扱います。`fields` で指定したとおり、作品ごとに `title` の値を `altText` に、`video` の値を `directVideoURL` に入れます。
+`response.type` を `json` にすると、`parser.items` には CSS セレクターの代わりに配列のパスを書きます。この例では `videos` 配列の各要素が 1 件の作品です。`fields` の指定に従い、作品ごとに `title` の値を `altText` に、`video` の値を `directVideoURL` に入れます。
 
-`pagination.nextExtractor` は応答全体から `nextCursor` を読みます。初回は `{{cursor}}` の値がないため、送信する URL に `cursor` は付きません。
+[`pagination.nextExtractor`](/docs/custom-sources/keys#pagination.nextExtractor) は応答全体から `nextCursor` を読みます。初回は `{{cursor}}` の値がないため、送信する URL に `cursor` は付きません。
 
 検索側に `url` と `cursor` をもう一度書くのは、`$ref` と並べた `request` が元の `request` を丸ごと置き換えるためです。`q` だけを書くと、取得先もページ送りの指定も残りません。
 
@@ -61,7 +61,7 @@ https://clips.example/api/videos?q=sea
 https://clips.example/api/videos?q=sea&cursor=after-102
 ```
 
-Builder が保存済みの応答を使うのは、メソッドと URL 全体が一致したときだけです。URL のクエリも照合します。この例では同じファイルを返すので、検索語を送れても一覧の中身は変わりません。検索結果の絞り込みは、実際のサイトで別の語を使って確かめます。
+Builder が保存済みの応答を使うのは、メソッドと URL 全体が一致したときだけです。URL のクエリも照合します。この例では同じファイルを返すので、検索語を送れても一覧の中身は変わりません。検索結果の絞り込みは実際のサイトで別の語を使って確かめます。
 
 ## CLI でカーソルを確かめる
 

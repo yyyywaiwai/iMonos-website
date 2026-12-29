@@ -5,7 +5,17 @@ sidebar:
   label: ページ送りと詳細の補完
 ---
 
-サイトで「次へ」を押したとき、URL や応答のどこが変わるかを調べます。`pagination` は次に使う値を決める設定です。**その値をサイトに渡すには、`request` にも変数を書きます。**
+次のページを取得する設定と、各作品の詳細を取得する設定は、書く場所が違います。
+
+| 目的 | 書く場所 |
+| --- | --- |
+| 次のページを取得する | 一覧ごとに [`pagination`](/docs/custom-sources/keys#pagination) を書きます。ホームでは `home.pagination`、検索では `search.endpoint.pagination` です。 |
+| 各作品の詳細を補う | 定義の一番外側に [`itemHydration`](/docs/custom-sources/keys#itemHydration) を書きます。 |
+| ある一覧だけ詳細を取得しない | その一覧の [`hydrate`](/docs/custom-sources/keys#pipelineEndpoint.hydrate) を `false` にします。ホームなら `home.hydrate` です。 |
+
+## ページ送りの方式を選ぶ
+
+サイトで「次へ」を押したとき、URL や応答のどこが変わるかを調べます。`pagination` で次の値を決め、**`request` に変数を書いてサイトに渡します。**
 
 | サイトの動き | `pagination.type` | リクエストに使う値 |
 | --- | --- | --- |
@@ -15,7 +25,7 @@ sidebar:
 | 毎回すべての作品を返す | `clientSlice` | 通常は何も送りません。 |
 | 最初の一覧だけを表示する | `none` | `pagination` を省略しても同じです。 |
 
-`pagination` は `request` や `parser` と同じ階層に置きます。以下は[JSON の一覧の例](/docs/custom-sources/feed)のホームでページ送りを変える場合です。`fragments.listing` にある `request` と `pagination` を差し替え、`response` と `parser` はそのまま使います。検索でも同じ方法を使うときは、`search.endpoint.request` にもページ送りの変数を指定してください。
+以下は[JSON の一覧の例](/docs/custom-sources/feed)のホームでページ送りを変える場合です。`fragments.listing` にある `request` と `pagination` を差し替え、`response` と `parser` はそのまま使います。検索でも同じ方法を使うときは、`search.endpoint.request` にもページ送りの変数を指定してください。
 
 ## ページ番号を送る
 
@@ -110,7 +120,9 @@ sidebar:
 
 ## 件数の数え方と終了の条件
 
-`pageSize` には 1〜1,000 を指定できます。`{{limit}}` と `{{pageSize}}` には同じ数が入ります。`clientSlice` 以外では指定した件数を超えた分も一覧に残ります。カスタムソースが 1 回に処理する候補は先頭 500 件までなので、サイトに要求する件数も 500 件以内にします。
+`pageSize` に指定できる範囲は 1〜1,000 です。`{{limit}}` と `{{pageSize}}` には同じ数が入ります。`clientSlice` 以外では指定した件数を超えた分も一覧に残ります。
+
+ただし、カスタムソースが 1 回に処理する候補は先頭 500 件までです。サイトに要求する件数も 500 件以内にします。
 
 `page` と `offset` では何を 1 件と数えるかを `countBasis` で選べます。
 
@@ -121,7 +133,7 @@ sidebar:
 
 たとえば `offset=6` から 3 件を受け取り、そのうち 1 件にリンクがなかったとします。`pageSize: 3` だけで判定すると、`raw` なら次は `9` です。`parsed` なら 2 件なので終了します。
 
-エンジン 11 では、`pageSize` を指定した `page` と `offset` に `requireExactPageSize: true` を加えられます。件数がぴったり一致するときだけ、通常の継続条件を調べます。多すぎても終了しますが、現在のページの件数は減りません。
+エンジン 11 では `pageSize` を指定した `page` と `offset` に `requireExactPageSize: true` を加えられます。件数がぴったり一致するときだけ、通常の継続条件を調べます。多すぎても終了しますが、現在のページの件数は減りません。
 
 `nextExtractor`、`hasMoreExtractor`、`totalExtractor` が値を読む範囲は一覧の応答全体です。`parser.rootFields` で読み取った値は `{"from":"root.next"}` のように参照できます。
 
@@ -148,7 +160,7 @@ sidebar:
 
 - `list.名前` は補完前の値です。詳細の `fields` や `requires` では `item.名前` は詳細側の同名のルールを優先します。任意の項目で新しい値が取れなければ、一覧の値が残ります。
 - 詳細の取得先に `{{item.detailURL}}` を使うときは、一覧の `detailURL` に `"transforms": ["resolveURL"]` を指定して、先に絶対 URL に変えます。詳細の画像を詳細ページ基準で読みたい場合も、詳細側で同じ変換を使います。
-- `itemHydration` はすべての一覧に共通です。対象から外す一覧には、`request` と同じ階層に `"hydrate": false` を書きます。`when` がある場合や補完を省く場合は、一覧だけで ID とリンクを用意します。
+- `itemHydration` はすべての一覧に共通です。詳細を取得しない一覧では `request` と同じ階層に `"hydrate": false` を書きます。`when` がある場合や補完を省く場合は、一覧だけで ID とリンクを用意します。
 - `concurrency` で同時に取得する件数を 1〜6 件に指定できます。既定は 4 件で、取得が終わった順に並べ替わることはありません。
 
 たとえば 20 件の一覧で全作品の詳細を補うと、一覧の取得とは別に最大 20 件のリクエストが発生します。動画の URL だけが必要なら、[再生先の指定](/docs/custom-sources/playback)を使うと選んだ作品だけを調べられます。

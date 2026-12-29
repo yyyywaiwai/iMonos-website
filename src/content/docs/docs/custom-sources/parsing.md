@@ -5,23 +5,34 @@ sidebar:
   label: HTML と JSON の読み取り
 ---
 
-`parser.items` で作品 1 件の範囲を決め、`parser.fields` で各作品の ID やリンクを取り出します。一覧全体に共通する値は `parser.rootFields` に書きます。
+[`parser`](/docs/custom-sources/keys#itemParser) は `request` と同じ階層に書きます。ホームなら `home.parser`、検索なら `search.endpoint.parser` です。値をどこから読み取るかで、書く場所を決めます。
+
+| 読み取りたいもの | 書く場所 | JSON の例 |
+| --- | --- | --- |
+| 作品が並ぶ配列 | [`parser.items`](/docs/custom-sources/keys#itemParser.items) | `"videos"` |
+| 作品 1 件ごとの値 | [`parser.fields`](/docs/custom-sources/keys#fields) | `{"id":{"path":"id"}}` |
+| 一覧全体に共通する値 | [`parser.rootFields`](/docs/custom-sources/keys#itemParser.rootFields) | `{"next":{"path":"nextCursor"}}` |
+
+`items` が `videos` なら、`fields` ではすでにその中の 1 件を見ています。作品の ID を読むパスは `videos.id` ではなく `id` です。
 
 たとえば、作品のリンクの中に画像とタイトルがある場合は、リンクを 1 件として扱います。画像を起点にすると、画像のない作品が一覧から抜けてしまいます。
 
 ## 作品のフィールド
 
-作品には `id` と、下の表にあるリンク 4 種類のうち最低 1 つが必要です。画像だけでは作品として表示されません。
+作品には `id` と、下の表にあるリンク 4 種類のうち最低 1 つが必要です。画像だけでは作品として表示されません。HTML の属性や JSON のどこから値を取り出すかは、項目ごとに[抽出ルール](/docs/custom-sources/keys#fieldRule)で指定します。
 
 | キー | 内容 |
 | --- | --- |
-| `id`、`shortId` | 作品固有の ID と短い表記。後者を省くと元の ID を使います。 |
+| `id` | サイトが各作品に付けた ID。 |
 | `detailURL` | 作品の詳細ページへのリンク。 |
 | `redirectURL` | 転送用のリンクや共有ページの URL。 |
 | `tweetURL` | X の元の投稿へのリンク。 |
 | `directVideoURL` | MP4 や HLS など、動画への直接リンク。 |
-| `thumbnailURL`、`altText` | 一覧に使う画像と説明文。 |
-| `username`、`tweetId` | 投稿者名と投稿 ID。 |
+| `thumbnailURL` | 一覧に表示するサムネイル画像の URL。 |
+| `altText` | タイトルや説明文。 |
+| `shortId` | 作品 ID の短い表記。省略すると元の ID を使います。 |
+| `username` | 投稿者名。 |
+| `tweetId` | X の投稿 ID。 |
 
 キーには半角英数字と `_` を使います。独自のキーも追加でき、[再生先を決めるとき](/docs/custom-sources/playback)に `item.キー名` で参照できます。
 
@@ -152,7 +163,7 @@ variants[?type=='video/mp4'] | maxBy(bitrate) | url
 
 **特定の値だけを調べる**なら、エンジン 2 以降で `jsonScalarType` に `string` または `boolean` を指定します。`path`、`paths` の順に調べ、キーの欠落と `null` を飛ばして最初の値を採用します。後ろの候補に型の違う値があれば、最初の値が正しくても `invalidResponse` です。`fallback` や `default` とは併用しません。
 
-**配列内の全作品を調べる**なら、`response.jsonRecordList` にキーと型を指定します。次は[検索の例](/docs/custom-sources/feed)の `response` を置き換える場合です。
+**配列内の全作品を調べる**なら、[`response.jsonRecordList`](/docs/custom-sources/keys#jsonRecordList) にキーと型を指定します。次は[検索の例](/docs/custom-sources/feed)の `response` を置き換える場合です。
 
 ```json
 {
@@ -170,7 +181,16 @@ variants[?type=='video/mp4'] | maxBy(bitrate) | url
 }
 ```
 
-先頭 500 件に絞る前に、すべての要素を検査します。後のパスで読めるのは指定した配列とフィールドだけです。`parser.items` と `parser.fields` は別に書きます。`response.body` は元の本文のままです。
+先頭 500 件に絞る前に、すべての要素を検査します。後のパスで読めるのは指定した配列とフィールドだけです。`response.body` は元の本文のままです。
+
+同じ `rootFields` でも、書く場所で役割が変わります。
+
+| 書く場所 | `nextCursor` を扱う例 |
+| --- | --- |
+| [`response.jsonRecordList.rootFields`](/docs/custom-sources/keys#jsonRecordList.rootFields) | `{"nextCursor":"optionalString"}` と書いて、値の型を検査します。 |
+| [`parser.rootFields`](/docs/custom-sources/keys#itemParser.rootFields) | `{"next":{"path":"nextCursor"}}` と書いて、値を `root.next` として使います。 |
+
+同じように、`itemFields` は各作品の型を検査するための設定です。作品の一覧を読み取るには `parser.items` と `parser.fields` も書きます。
 
 | 必要なエンジン | 使える型や設定 |
 | --- | --- |
@@ -208,7 +228,7 @@ variants[?type=='video/mp4'] | maxBy(bitrate) | url
 }
 ```
 
-この例では HTML 属性の中にある JSON を読み、画像の相対 URL を絶対 URL に変えます。引数が要らない変換は名前だけで指定できます。
+この例では HTML 属性の中にある JSON を読み、画像の相対 URL を絶対 URL に変えます。引数が要らない変換は名前だけで指定できます。引数が必要な場合は[変換ごとのキー](/docs/custom-sources/keys#transform)を確認してください。
 
 | 用途 | 変換名と引数 |
 | --- | --- |
@@ -225,7 +245,13 @@ variants[?type=='video/mp4'] | maxBy(bitrate) | url
 
 ## 条件と重複の判定
 
-`requires` は応答全体を受け入れる条件で、偽なら `invalidResponse` です。一方、`filter` は作品ごとに判定し、条件に合わない作品だけを除きます。`field` には `{{}}` を付けずに変数名を書いてください。
+[条件式](/docs/custom-sources/keys#predicate)は、判定する対象によって書く場所が変わります。`field` には `{{}}` を付けずに変数名を書いてください。
+
+| 書く場所 | 条件を満たさなかったとき |
+| --- | --- |
+| [`parser.requires`](/docs/custom-sources/keys#itemParser.requires) | 応答全体を受け入れず、`invalidResponse` エラーにします。 |
+| [`parser.filter`](/docs/custom-sources/keys#itemParser.filter) | 該当する作品だけを一覧から外します。 |
+| [`parser.fields.altText.when`](/docs/custom-sources/keys#fieldRule.when) | 説明文の読み取りを省きます。`fallback`、`default` があれば順に試します。 |
 
 | `op` | 判定 |
 | --- | --- |
@@ -237,7 +263,9 @@ variants[?type=='video/mp4'] | maxBy(bitrate) | url
 | `isTextContentType`（11） | テキスト、HTML、XML、JSON などのメディア型か。`allowJSON: false` で JSON を除き、`allowMissing: true` で未指定も許します。 |
 | `isXPostURL`（11） | X または Twitter の投稿 URL か。パス中の `/status/数字` または `/statuses/数字` を調べます。 |
 
-処理する候補は `items` で見つけた先頭 500 件までです。`required: true` の値がない作品を除き、`filter` を適用します。次に `deduplicateBy` に指定したフィールドの値を比べ、重複する場合は最初の 1 件だけを残します。指定がなければ同じ ID の作品も残ります。
+処理する候補は `items` で見つけた先頭 500 件までです。`required: true` の値がない作品を除き、`filter` を適用します。
+
+重複を除くには `deduplicateBy` で比較するフィールドを選びます。たとえば `"id"` なら、同じ ID の作品のうち残るのは最初の 1 件だけです。指定がなければ同じ ID の作品も残ります。
 
 ## 一覧が空になる条件
 

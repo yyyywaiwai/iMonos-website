@@ -1,0 +1,15 @@
+---
+title: 定義ファイルのキー一覧
+description: カスタムソースの JSON に書くキーを、名前・書く場所・用途から探せます。値の型、必須になる条件、省略したときの動作、記入例を確認できます。
+sidebar:
+  label: キー一覧
+tableOfContents: false
+---
+
+import SourceKeyIndex from '@/components/SourceKeyIndex.astro';
+
+定義の一番外側の [`id`](#source.id) はソースの ID、[`home.parser.fields.id`](#fields.id) は作品の ID を読み取るルールです。`[]` は配列の中の 1 件を表します。
+
+<SourceKeyIndex />
+
+[定義形式 v2 の JSON Schema](/examples/custom-sources/source-definition.schema.json) を使うと、エディタでもキーのつづりや値の型を確認できます。[機能ごとに必要なエンジンのバージョン](/docs/custom-sources/definition#必要なエンジンを決める)も確認してください。

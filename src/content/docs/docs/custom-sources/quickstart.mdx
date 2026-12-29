@@ -32,7 +32,7 @@ import response from '/public/examples/custom-sources/clips.txt?raw';
 
 `home.request.url` の `{{homepage}}` に `https://clips.example` が入るので、取得先は `https://clips.example/videos` です。取得方法を省くと GET、応答の形式を省くと HTML になります。
 
-`parser.items` で選んだ各作品から、`fields` の指定に従って値を読み取ります。1 件目では次のようになります。
+[`home.parser.items`](/docs/custom-sources/keys#itemParser.items) で選んだ各作品から、[`home.parser.fields`](/docs/custom-sources/keys#fields) の指定に従って値を読み取ります。1 件目では次のようになります。
 
 | 項目 | どこから読むか | 読み取った値 |
 | --- | --- | --- |

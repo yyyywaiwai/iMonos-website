@@ -10,7 +10,7 @@ npm install
 npm run dev      # http://localhost:4321
 npm run build    # dist/ へ静的出力
 npm run preview  # ビルド結果を確認
-npm run check    # 型チェック
+npm run check    # 型チェックとキー一覧の検査
 ```
 
 ## Cloudflare Pages の設定
@@ -32,7 +32,8 @@ src/
   layouts/          BaseLayout（<head>・meta）と InstallLayout
   components/ui/    shadcn/ui コンポーネント
   components/       サイト固有のコンポーネント
-  scripts/          メニュー、現在位置の表示、Story の読書進捗
+  data/             定義ファイルのキー一覧
+  scripts/          メニュー、現在位置の表示、キーの絞り込み、Story の読書進捗
   styles/           共通の配色とフォント（brand.css）、サイト用とガイド用のスタイル
 public/             そのまま配信される静的ファイル（画像・_headers・_redirects）
 ```
@@ -40,6 +41,8 @@ public/             そのまま配信される静的ファイル（画像・_he
 ### カスタムコンテンツソースのガイド
 
 `/docs/custom-sources` が入口です。ページの順番は `astro.config.mjs` の `sidebar` で指定します。ガイド内の検索は `npm run build` の後に `npm run preview` で確認してください。
+
+[キー一覧](https://imonos-website.pages.dev/docs/custom-sources/keys)は `src/data/source-keys.mjs` で管理します。各行はキー名、型、必須になる条件、説明、子のグループ ID（任意）の順です。`path` は書く場所の例です。ホームと検索のように同じ構造を使う場合は、同じ子グループを指定してください。`npm run check` でキー名と必須項目を配布用の JSON Schema と照合します。
 
 定義と応答の例は `public/examples/custom-sources/` にあります。MDX はダウンロード用のファイルを `?raw` で読み込むので、例を直すとコード欄にも反映されます。サンプルの HTML はページとして配信しないよう `clips.txt` として置き、保存時に `clips.html` という名前を付けます。
 

@@ -56,6 +56,7 @@ export default defineConfig({
         {
           label: "定義ファイルの仕様",
           items: [
+            "docs/custom-sources/keys",
             "docs/custom-sources/definition",
             "docs/custom-sources/requests",
             "docs/custom-sources/parsing",

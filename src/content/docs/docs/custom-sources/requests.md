@@ -3,7 +3,9 @@ title: リクエストと応答
 description: 取得先の URL、変数、GET・POST、許可するホスト、事前取得、HTML の描画、JSON の前処理、Cookie の扱いを説明します。
 ---
 
-`request` はサイトに送る内容、`response` は返ってきたデータの読み方です。検索を例に、`search.endpoint` のうち、この 2 項目だけを抜き出すと次のようになります。
+[`request`](/docs/custom-sources/keys#request) にはサイトに送る内容を、[`response`](/docs/custom-sources/keys#response) には返ってきたデータの読み方を書きます。ホームなら `home` の中に、検索なら `search.endpoint` の中に並べます。
+
+次は検索の例です。送りたい検索語を `request.query` に、受け取るデータの形式を `response.type` に指定しています。
 
 ```json
 {
@@ -30,7 +32,7 @@ description: 取得先の URL、変数、GET・POST、許可するホスト、�
 }
 ```
 
-ホスト名だけを書きます。`https://`、パス、ポート、変数は含めません。`*.clips.example` はサブドメインに一致しますが、`clips.example` 自体には一致しません。共有フォルダと `webViewMedia` には具体的なホスト名が必要です。
+[`allowedHosts`](/docs/custom-sources/keys#network.allowedHosts) にはホスト名だけを書きます。`https://`、パス、ポート、変数は含めません。`*.clips.example` はサブドメインに一致しますが、`clips.example` 自体には一致しません。共有フォルダと `webViewMedia` には具体的なホスト名が必要です。
 
 追加したホストは画像だけでなく、ほかのリクエストでも使えます。実際に必要なホストだけを指定してください。一覧、詳細ページ、リダイレクト先、抽出した画像や動画の URL も確認の対象です。
 
@@ -38,16 +40,15 @@ description: 取得先の URL、変数、GET・POST、許可するホスト、�
 
 ## GET と POST
 
-| `request` のキー | 指定方法 |
+[`request.url`](/docs/custom-sources/keys#request.url) は必須です。`method` を省くと `GET` になります。本文を送る場合は `POST` を指定します。カスタムソースでは `HEAD` は使えません。
+
+| 送りたいもの | 書く場所 |
 | --- | --- |
-| `url` | 必須。変数を置き換えた後に、ホスト名を含む完全な URL になるようにします。 |
-| `method` | `GET`（既定）または `POST`。カスタムソースでは `HEAD` は使えません。 |
-| `query` | `name` と `value` の組を配列で指定します。`when` が偽なら、その組を送りません。 |
-| `headers` | `query` と同じ書き方です。同名の `defaultHeaders` より個別の指定が優先されます。 |
-| `body` | POST 専用です。形式を `type` で選びます。 |
-| `timeoutSeconds` | 5〜60 秒。1 回の応答の上限は 5 MiB です。 |
-| `bypassCache` | `true` なら端末の HTTP キャッシュを使わずに読み込みます。 |
-| `render` | サイトのスクリプトで表示される HTML を読みます。GET 専用です。 |
+| URL の末尾に付ける検索語やページ番号 | [`request.query[]`](/docs/custom-sources/keys#requestParameter) に `name` と `value` の組を書きます。 |
+| 個別の HTTP ヘッダー | `request.headers[]` に同じ形式で書きます。同名の `defaultHeaders` より優先されます。 |
+| フォーム・JSON・テキストの本文 | [`request.body`](/docs/custom-sources/keys#requestBody) に `type` と、形式に応じた値を書きます。 |
+
+`query` と `headers` の各項目には `when` を付けられます。条件を満たさない項目は送りません。1 回の応答の上限は 5 MiB です。
 
 検索語を JSON 本文で受け取るサイトでは、たとえば `request` を次のように書きます。
 
@@ -93,7 +94,7 @@ description: 取得先の URL、変数、GET・POST、許可するホスト、�
 
 ## 一覧の前に値を取得する
 
-たとえば、最新号の番号を `/config` から取得し、それを指定して一覧を開くサイトでは、`prepareSteps` を使います。次はエンドポイントの `prepareSteps` と `request` の例です。別途 `parser` を指定します。
+たとえば、最新号の番号を `/config` から取得し、それを指定して一覧を開くサイトでは、[`prepareSteps`](/docs/custom-sources/keys#prepareStep) を使います。次はエンドポイントの `prepareSteps` と `request` の例です。別途 `parser` を指定します。
 
 ```json
 {
@@ -125,7 +126,7 @@ description: 取得先の URL、変数、GET・POST、許可するホスト、�
 
 一覧の `parser` に使える形式は `html` と `json` です。`text` は、動画の解決などで本文を文字列として扱う場合に使います。
 
-JSON の外側に別の記述がある場合は `response.preprocess` で前処理を指定します。
+JSON の外側に別の記述がある場合は [`response.preprocess`](/docs/custom-sources/keys#responsePreprocessor) で前処理を指定します。
 
 | `type` | 動作 |
 | --- | --- |
@@ -136,7 +137,7 @@ JSON の外側に別の記述がある場合は `response.preprocess` で前処�
 
 `ndjson` と `nextServerAction` の行区切りは LF です。行末の CR は除きます。型の違いも検出したい場合は、[JSON の型を検査する方法](/docs/custom-sources/parsing)を参照してください。
 
-一覧で成功範囲外のステータスが返った場合は、`errorFields` で応答を読み、`errors` の先頭から条件が合うものを探します。次は HTTP 503 のとき、JSON の `message` を表示する例です。503 を `acceptStatus` に含めると、この処理には進みません。
+一覧で成功範囲外のステータスが返った場合は、`errorFields` で応答を読み、[`errors`](/docs/custom-sources/keys#responseErrorRule) の先頭から条件が合うものを探します。次は HTTP 503 のとき、JSON の `message` を表示する例です。503 を `acceptStatus` に含めると、この処理には進みません。
 
 ```json
 {
@@ -163,7 +164,15 @@ JSON の外側に別の記述がある場合は `response.preprocess` で前処�
 }
 ```
 
-この例では、最初の `article.clip` が現れてから 300 ミリ秒待って HTML を読みます。描画の待ち時間は既定 20 秒で、5〜60 秒の範囲です。追加で待つ時間は 0〜5,000 ミリ秒です。`waitForSelector` にはブラウザの `querySelector` で使える CSS を指定します。
+この例では、最初の `article.clip` が現れてから 300 ミリ秒待って HTML を読みます。待ち時間には次の 3 種類があります。
+
+| 書く場所 | 待つ対象 |
+| --- | --- |
+| [`request.timeoutSeconds`](/docs/custom-sources/keys#request.timeoutSeconds) | 通信の応答。5〜60 秒です。 |
+| [`request.render.timeoutSeconds`](/docs/custom-sources/keys#webRenderOptions.timeoutSeconds) | ブラウザによる描画。5〜60 秒、既定は 20 秒です。 |
+| [`request.render.settleMilliseconds`](/docs/custom-sources/keys#webRenderOptions.settleMilliseconds) | HTML を読む前に追加で待つ時間。0〜5,000 ミリ秒です。 |
+
+`waitForSelector` にはブラウザの `querySelector` で使える CSS を指定します。
 
 実行するのはサイト自身のスクリプトです。定義に JavaScript を書いて実行する仕組みはありません。描画は Builder や iMons で試してください。描画後の HTML を保存しておけば、CLI でも読み取り方を確かめられます。
 
@@ -171,7 +180,7 @@ JSON の外側に別の記述がある場合は `response.preprocess` で前処�
 
 `defaultCookiePolicy` には `disabled`（使わない）、`session`（セッション中）、`persistent`（継続して保存）のいずれかを指定します。`attachCookiesToMedia` は動画への Cookie の送信に関する指定です。いずれもホームページのサイトに対する既定値で、利用者のサイト別設定が優先されます。Cookie の保存期間は、アプリ全体で設定した期間が上限です。
 
-`auth.loginURL` はログイン画面、`auth.requiredCookies` は必要な Cookie の名前、`auth.hint` は説明です。iMons のサイト別設定から開くログイン画面は、ホームページと同じ HTTPS ホスト・ポートで、クエリやフラグメントのない URL にします。省略時はそのサイトの `/` を開きます。
+[`auth.loginURL`](/docs/custom-sources/keys#auth) はログイン画面、`auth.requiredCookies` は必要な Cookie の名前、`auth.hint` は説明です。iMons のサイト別設定から開くログイン画面は、ホームページと同じ HTTPS ホスト・ポートで、クエリやフラグメントのない URL にします。省略時はそのサイトの `/` を開きます。
 
 `cloudflare` は `interactive`、`detectOnly`、`disabled` から選べます。リクエストごとの指定が定義全体の指定に優先し、どちらも省略すると `interactive` です。確認画面が表示されたら、サイト上で利用者本人が操作します。
 

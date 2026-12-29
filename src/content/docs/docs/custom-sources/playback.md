@@ -5,7 +5,9 @@ sidebar:
   label: 再生先と元の投稿
 ---
 
-一覧のリンクを開いたとき、何が表示されるかで設定を選びます。ホームに作品が並んでも、詳細ページの URL をそのままプレーヤーに渡すと動画は再生されません。
+一覧から URL を取り出す方法は [`parser.fields`](/docs/custom-sources/keys#fields) に書きます。そこからさらに動画の URL を探す場合は、定義の一番外側に [`videoResolver`](/docs/custom-sources/keys#videoResolverStep) を追加します。
+
+一覧のリンク先を開いて、どの方法を使うか決めます。詳細ページの URL をそのまま動画プレーヤーに渡しても、動画は再生されません。
 
 | リンク先 | 設定 |
 | --- | --- |
@@ -37,7 +39,7 @@ sidebar:
 1. `directField` で `directVideoURL` を調べます。別の項目を使う場合は `field` に `"movie"` のように項目名だけを書きます。
 2. 直接リンクがなければ `detailURL` を取得します。たとえば応答が `{"media":{"url":"/media/101.mp4"}}` なら、応答の URL を基準に `/media/101.mp4` を絶対 URL に変えます。
 
-`videoResolver` は 1〜8 ステップです。書いた内容が既定の手順を置き換えるので、直接リンクも試すなら `directField` を残します。**最初に使える URL が見つかった時点で探索は終了します。** その動画の再生に失敗しても、自動で次のステップに戻るわけではありません。
+`videoResolver` は 1〜8 ステップです。書いた内容が既定の手順を置き換えるので、直接リンクも試すなら `directField` を残します。**最初に使える URL が見つかった時点で探索は終了します。** その URL で再生に失敗しても、次のステップを自動で試すことはありません。
 
 詳細ページが HTML なら、2 番目のステップを次のようにします。`<video><source src="…"></video>` に対応する例です。
 
@@ -73,13 +75,18 @@ sidebar:
 }
 ```
 
-`redirect.extensions` にはドットを除いた拡張子を、`redirect.hosts` にはホスト名を指定します。両方を指定したときは、**どちらか一方**が一致すれば候補になります。`redirect.hosts` を書いても接続先は増えません。別のホストに移る場合は[接続先の設定](/docs/custom-sources/requests)も確認します。
+[`redirect.extensions`](/docs/custom-sources/keys#redirectCapture) にはドットを除いた拡張子を、`redirect.hosts` にはホスト名を指定します。両方を指定したときは、**どちらか一方**が一致すれば候補になります。`redirect.hosts` を書いても接続先は増えません。別のホストに移る場合は[接続先の設定](/docs/custom-sources/requests)も確認します。
 
 転送先が条件に合わず、本文に動画へのリンクが残っていれば、同じステップに `extract` を加えて本文も調べられます。
 
 ## 通信前と応答後で条件を分ける
 
-通信する前の条件が `when`、応答のステータスを確認してから本文を読み取るまでの条件が `requires` です。次の例では、一覧の `fields` で独自の `watchURL` が取れた作品に限って再生ページを開きます。応答の種類も確認してから動画の URL を取り出します。
+| 書く場所 | 条件を調べるタイミング | 下の例で調べること |
+| --- | --- | --- |
+| [`videoResolver[].when`](/docs/custom-sources/keys#videoResolverStep.when) | 通信の前 | 一覧の `fields` で独自の `watchURL` を読み取れたか。 |
+| [`videoResolver[].requires`](/docs/custom-sources/keys#videoResolverStep.requires) | 応答のステータスを確認した後、本文を読む前 | 応答の種類がテキストか。 |
+
+次の例では `watchURL` がある作品だけ再生ページを開きます。応答が条件に合えば、`video` 要素の `src` 属性から動画の URL を取り出します。
 
 ```json
 {
@@ -144,7 +151,7 @@ Linkex や Gofile のフォルダから動画を選んで保存する場合は�
 
 一覧から元の投稿の URL を取得できるなら、`tweetURL` に入れます。動画の URL とは別の項目です。
 
-一覧だけでは分からない場合は、`minEngineVersion` を 11 以上にして `postURLResolver` を使います。次は詳細の JSON に `post.url` がある例です。返す投稿のホストも許可しておきます。
+一覧だけでは分からない場合は、`minEngineVersion` を 11 以上にして [`postURLResolver`](/docs/custom-sources/keys#postURLResolver) を使います。次は詳細の JSON に `post.url` がある例です。返す投稿のホストも許可しておきます。
 
 ```json
 {

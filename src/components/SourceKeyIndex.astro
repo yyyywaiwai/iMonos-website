@@ -1,0 +1,304 @@
+---
+import { sections } from "@/data/source-keys.mjs";
+
+const labels = new Map(sections.flatMap(({ groups }) => groups.map(({ id, title }) => [id, title] as const)));
+---
+
+<div id="key-index" class="not-content">
+  <div role="search" aria-label="キー一覧" hidden data-pagefind-ignore>
+    <div class="label">
+      <label for="key-query">キー名・書く場所・用途で絞り込む</label>
+      <span role="status"></span>
+    </div>
+    <div class="input">
+      <input id="key-query" type="search" placeholder="例：id、home.request.url、サムネイル" autocomplete="off" spellcheck="false" autocapitalize="off" />
+      <button type="button" hidden>クリア</button>
+    </div>
+  </div>
+  <p class="hint" data-pagefind-ignore>
+    <span>「必須」はその設定で省けないキーです。「オブジェクト」などのリンクで中身を確認できます。</span>
+    <span>キー名を選ぶと、同じ階層の設定も確認できます。</span>
+  </p>
+  <nav aria-label="キー一覧の目次" data-pagefind-ignore>
+    {sections.map(({ id, title }) => <a href={"#" + id}>{title}</a>)}
+  </nav>
+  {sections.map((section) => (
+    <section aria-labelledby={section.id}>
+      <h2 id={section.id}>{section.title}</h2>
+      {section.groups.map((group) => (
+        <details id={group.id} open={group.id === "source"}>
+          <summary>
+            <span>{group.title}</span>
+            {group.path && <code>{group.path}</code>}
+          </summary>
+          {group.note && <p>{group.note}</p>}
+          <dl>
+            {group.keys.map(([key, type, need, help, child]) => (
+              <div class="entry" id={group.id + "." + key} data-key={key} data-child={child} data-rule-map={child === "fieldRule" && type === "辞書" ? true : undefined}>
+                <dt>
+                  <a class="key" href={"#" + group.id + "." + key}>
+                    <code><span class="prefix">{group.path ? group.path + "." : ""}</span>{key}</code>
+                  </a>
+                  <span class="meta">
+                    <span class:list={{ required: need === "必須" }}>{need}</span>
+                    {child ? <a href={"#" + child} title={labels.get(child)} aria-label={type + "：" + labels.get(child)}>{type}</a> : type}
+                  </span>
+                </dt>
+                <dd>{help.split("`").map((text, index) => index % 2 ? <code>{text}</code> : text)}</dd>
+              </div>
+            ))}
+          </dl>
+          <a class="guide" href={"/docs/custom-sources/" + group.guide}>「{group.title}」の解説を読む</a>
+        </details>
+      ))}
+      <a class="back" href="#key-index" data-pagefind-ignore>キー一覧の先頭へ</a>
+    </section>
+  ))}
+</div>
+
+<script>
+  import "@/scripts/source-key-index";
+</script>
+
+<style>
+  #key-index {
+    container-type: inline-size;
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+    font-size: 0.9375rem;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  a {
+    color: var(--im-mint);
+  }
+
+  .label, .input, nav, .meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .label, .input {
+    justify-content: space-between;
+  }
+
+  .label {
+    flex-wrap: wrap;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+
+  [role="status"], .hint, details p, .meta, .back {
+    color: var(--im-muted);
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  .input {
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 0.5rem;
+    background: var(--im-surface);
+  }
+
+  .input:has(input:focus-visible) {
+    outline: 2px solid var(--im-mint);
+    outline-offset: 2px;
+  }
+
+  .input:has(input:focus-visible) input {
+    outline: none;
+  }
+
+  .hint {
+    margin-top: 0.75rem;
+  }
+
+  .hint span:last-child, .filtering .hint span:first-child {
+    display: none;
+  }
+
+  .filtering:has(details:not([hidden])) .hint span:last-child {
+    display: inline;
+  }
+
+  input, button {
+    background: transparent;
+    color: var(--im-text);
+    border: 0;
+    font: inherit;
+    padding: 0.5rem 0.75rem;
+    min-height: 2.75rem;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    font-size: 1rem;
+    border-radius: inherit;
+  }
+
+  input::placeholder {
+    color: var(--im-muted);
+  }
+
+  input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  button {
+    flex-shrink: 0;
+    color: var(--im-mint);
+    cursor: pointer;
+  }
+
+  nav {
+    gap: 0.25rem 1.25rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+  }
+
+  nav a, .guide, .back {
+    display: inline-block;
+    padding-block: 0.25rem;
+  }
+
+  h2 {
+    margin-block: 2rem 0.75rem;
+    font-size: var(--sl-text-h2);
+    color: var(--im-text);
+  }
+
+  details {
+    border-top: 1px solid var(--im-border);
+  }
+
+  details[open] {
+    padding-bottom: 0.75rem;
+  }
+
+  summary {
+    padding-block: 0.875rem;
+    font-weight: 600;
+    color: var(--im-text);
+    cursor: pointer;
+  }
+
+  summary::marker, summary:hover, .required {
+    color: var(--im-mint);
+  }
+
+  summary code {
+    margin-left: 0.5rem;
+    font-weight: normal;
+    color: var(--im-muted);
+  }
+
+  details p {
+    margin-bottom: 0.75rem;
+  }
+
+  .entry {
+    display: grid;
+    grid-template-columns: 32% minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 0.875rem;
+    border-top: 1px solid var(--im-border);
+  }
+
+  .entry:target, details:target > summary {
+    background-color: var(--im-ink);
+  }
+
+  .key {
+    min-width: 0;
+    text-decoration: none;
+  }
+
+  .key:hover {
+    text-decoration: underline;
+  }
+
+  #key-index code {
+    overflow-wrap: anywhere;
+  }
+
+  .key code {
+    color: var(--im-mint);
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+
+  .meta {
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+  }
+
+  dd code {
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: top;
+    background: var(--sl-color-bg-inline-code);
+  }
+
+  .guide, .back {
+    font-size: 0.875rem;
+    margin-top: 0.5rem;
+  }
+
+  .prefix, .filtering :is(nav, h2, summary, details p, .guide, .back) {
+    display: none;
+  }
+
+  .filtering .prefix, .entry:target .prefix {
+    display: inline;
+    color: var(--im-muted);
+    font-weight: 400;
+  }
+
+  .filtering details {
+    border: 0;
+    padding: 0;
+  }
+
+  .filtering .entry {
+    grid-template-columns: 40% minmax(0, 1fr);
+  }
+
+  .filtering .hint {
+    margin-bottom: 1rem;
+  }
+
+  @container (max-width: 38rem) {
+    nav {
+      column-gap: 1rem;
+      font-size: 0.875rem;
+    }
+
+    summary code {
+      display: block;
+      margin: 0.25rem 0 0 1rem;
+    }
+
+    .entry, .filtering .entry {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.5rem;
+    }
+
+    dt {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.25rem 0.75rem;
+    }
+
+    .meta {
+      margin-top: 0;
+    }
+  }
+</style>

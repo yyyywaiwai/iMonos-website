@@ -18,9 +18,9 @@ sidebar:
 | 症状や診断名 | 確認する箇所 |
 | --- | --- |
 | ファイルを選べない | 拡張子が `.imonossource` または `.json` か確認します。`.imonosdraft` は Builder で開き、ソースファイルとして書き出します。 |
-| `decode`、`unknownKey` | キーのつづり、引用符、末尾の余分なカンマ、値の型を調べます。未知のキーは警告だけで読み飛ばされることがあります。 |
+| `decode`、`unknownKey` | [キー一覧](/docs/custom-sources/keys)でキーのつづり、書く場所、値の型を調べます。引用符や末尾の余分なカンマも確認します。未知のキーは警告だけで読み飛ばされることがあります。 |
 | `noFeed` | `home`、`ranking`、`search` のうち少なくとも 1 つを定義します。`account` や `urlLookup` だけでは足りません。 |
-| `engineVersion` | `schemaVersion` は `2` のまま、[使う機能に必要なバージョン](/docs/custom-sources/definition)を `minEngineVersion` に指定します。古いアプリでは、数字だけ下げても新しい機能は使えません。 |
+| `engineVersion` | `schemaVersion` は `2` のまま、[使う機能に必要なバージョン](/docs/custom-sources/definition#必要なエンジンを決める)を `minEngineVersion` に指定します。古いアプリでは、数字だけ下げても新しい機能は使えません。 |
 | 同じ ID のソースを更新できない | 登録済みの `homepage` と末尾の `/` まで一致するか確認します。別のソースなら新しい ID を付けます。 |
 | 登録したのに候補にない | 「設定」の「コンテンツソース」で有効にします。検索だけを用意したソースはホームには出ません。 |
 

@@ -2,34 +2,49 @@
 title: 定義ファイルの構造とバージョン
 description: SourceDefinition v2 の必須項目、ホーム・検索・ランキングの違い、選択肢、共通部分の参照、機能ごとに必要なエンジンのバージョンです。
 sidebar:
-  label: 基本項目とバージョン
+  label: 構造とバージョン
 ---
 
-カスタムソース 1 件の定義を UTF-8 の JSON オブジェクト 1 つにまとめます。ファイルの拡張子は `.imonossource` または `.json` です。まず[ホームだけの定義](/docs/custom-sources/quickstart)を作り、必要な機能を同じオブジェクトに加えます。
+import { Code } from '@astrojs/starlight/components';
+import clips from '/public/examples/custom-sources/clips.imonossource?raw';
+
+カスタムソース 1 件の定義を UTF-8 の JSON オブジェクト 1 つにまとめます。ファイルの拡張子は `.imonossource` または `.json` です。
+
+[ホームだけの定義](/docs/custom-sources/quickstart)を例に、どの階層に何を書くかを説明します。個々のキーの型や指定できる値は[定義ファイルのキー一覧](/docs/custom-sources/keys)で調べられます。
 
 ## 必須項目
 
-| キー | 指定する値 |
-| --- | --- |
-| `schemaVersion` | 整数の `2`。文字列の `"2"` とは区別します。 |
-| `id` | ソース固有の ID。英小文字で始め、英小文字・数字・`_` だけで 2〜32 文字にします。例：`sample_clips` |
-| `name` | 表示名。前後の空白と改行を除いて 1〜60 文字です。 |
-| `homepage` | サイトの公開 HTTPS URL。ここに指定したホストへの接続は自動で許可されます。 |
-| `home`・`ranking`・`search` | このうち最低 1 つ。`account` や `urlLookup` だけでは登録できません。 |
+定義の一番外側に [`schemaVersion`、`id`、`name`、`homepage`](/docs/custom-sources/keys#source) の 4 項目と、[表示する一覧](/docs/custom-sources/keys#feeds)を書きます。一覧は `home`、`ranking`、`search` のうち少なくとも 1 つが必要です。`account` や `urlLookup` だけでは登録できません。
 
-同じオブジェクト内でキーを重複させるとエラーになります。未知のキーは警告が出て読み飛ばされる場合があります。エラーがなくても、意図した設定が反映されなければ警告を確認してください。
+`home` の中には取得先の `request` と読み取り方の `parser` を並べます。どちらも必須です。
+
+<Code code={clips} lang="json" title="clips.imonossource" />
+
+| 書く場所 | この例での役割 |
+| --- | --- |
+| [`homepage`](/docs/custom-sources/keys#source.homepage) | サイトの URL。ここでは `https://clips.example` です。 |
+| [`home.request.url`](/docs/custom-sources/keys#request.url) | 実際に取得する一覧の URL。`{{homepage}}` を置き換えると `https://clips.example/videos` になります。 |
+| [`home.parser.items`](/docs/custom-sources/keys#itemParser.items) | `article.clip` に一致する要素を 1 件の作品とみなします。 |
+| [`home.parser.fields`](/docs/custom-sources/keys#fields) | 作品ごとに ID、説明文、画像、動画のリンクを取り出します。 |
+
+同じオブジェクト内でキーを重複させるとエラーになります。未対応のキーは警告だけで読み飛ばされることがあります。エラーがなくても、意図した設定が反映されなければ警告を確認してください。
 
 `localizedNames` に `{"ja":"海の記録","en":"Coast"}` のような辞書を指定できます。言語が一致しないときは `name` が表示されるので、`name` も必要です。
 
 ### ソースの ID と作品の ID
 
-定義の先頭の `id` はサイトを、`parser.fields.id` はその中の作品を見分けます。ソースが `sample_clips`、作品が `101` なら、iMons が使う作品の ID は `custom.sample_clips-101` です。`custom.` やソース ID を作品ごとに書き足す必要はありません。
+| 書く場所 | 指定する内容 |
+| --- | --- |
+| [`id`](/docs/custom-sources/keys#source.id) | ソースを見分ける ID です。ここでは固定の文字列 `"sample_clips"` です。 |
+| [`home.parser.fields.id`](/docs/custom-sources/keys#fields.id) | 作品ごとに ID を読み取る方法です。ここでは HTML の `data-id` 属性から `101` などの値を取り出します。 |
+
+ソースが `sample_clips`、作品が `101` なら、iMons が使う作品の ID は `custom.sample_clips-101` です。`custom.` やソース ID を作品ごとに書き足す必要はありません。
 
 一覧の並び順を作品の ID にすると、先頭に新着が入るたびに同じ ID が別の作品を指してしまいます。サイト固有の作品番号など、順番が変わっても変わらない値を使います。
 
 ## 機能ごとに取得先を指定する
 
-一覧の取得先と読み取り方をまとめた設定がエンドポイントです。`request` と `parser` は `home` の場合だけ直下に置き、それ以外では `endpoint` の中に置きます。
+一覧の取得先と読み取り方をまとめた設定がエンドポイントです。ホームだけは `home` の直下に `request` と `parser` を置きます。検索の場合は `search.endpoint.request` と `search.endpoint.parser` です。
 
 | 機能 | 設定の場所 | 入力 |
 | --- | --- | --- |
@@ -39,17 +54,7 @@ sidebar:
 | 投稿者の動画 | `account.endpoint` | 投稿者名 `{{username}}` |
 | URL や ID からの検索 | `urlLookup.endpoint` | 入力文字列 `{{input}}` |
 
-エンドポイントには次の項目を指定します。
-
-| キー | 役割 |
-| --- | --- |
-| `prepareSteps` | 一覧より先に別のページなどから値を取得します。最大 6 件です。 |
-| `request` | 必須。取得先の `url` に加え、メソッドやクエリなどを指定します。 |
-| `response` | 応答の形式と成功とみなす HTTP ステータス。既定は HTML、200〜299 です。 |
-| `parser` | 必須。`items` で候補を選び、`fields` で各作品の値を読みます。複数の候補を試すときもキーは単数の `parser` です。 |
-| `pagination` | 次のページの求め方。省略すると 1 ページで終了します。 |
-| `hydrate` | `false` なら、この一覧だけ詳細の取得を省きます。 |
-| `errorFields` と `errors` | 成功範囲外の応答から理由を読み、エラーを分類します。 |
+どの一覧でも、[エンドポイントに書けるキー](/docs/custom-sources/keys#pipelineEndpoint)は同じです。JSON を読む場合は `response`、次のページを取得する場合は `pagination` を、`request` や `parser` と同じ階層に加えます。
 
 ### ランキングに期間を付ける
 
@@ -81,7 +86,7 @@ sidebar:
 }
 ```
 
-最初に選ばれるのは `weekly` です。画面には「今週」と表示され、サイトには `days=7` を送ります。`options` で選択肢を宣言しただけではリクエストは変わりません。送る値を `request` で参照します。
+外側の [`options`](/docs/custom-sources/keys#optionGroup) は「集計期間」などのグループ、内側の [`options`](/docs/custom-sources/keys#option) は「今日」「今週」など、そのグループの選択肢です。最初に選ばれるのは `weekly` です。画面には「今週」と表示され、サイトには `days=7` を送ります。`options` で選択肢を宣言しただけではリクエストは変わりません。送る値を `request` で参照します。
 
 | 変数 | 「今週」を選んだときの値 |
 | --- | --- |
@@ -126,7 +131,7 @@ sidebar:
 
 ## 共通部分を fragments にまとめる
 
-`fragments` に JSON の値を置き、同じ定義から `{"$ref":"listing"}` のように参照します。エンジン 11 以上の機能です。
+[`fragments`](/docs/custom-sources/keys#source.fragments) に JSON の値を置き、同じ定義から `{"$ref":"listing"}` のように参照します。エンジン 11 以上の機能です。
 
 - 名前は半角英字か `_` で始め、以降は半角英数字、`_`、`-` を使います。長さは 1〜64 文字、最大 128 件です。大文字と小文字は区別します。
 - 参照先がオブジェクトなら、`$ref` と同じ階層にキーを追加できます。すでにあるキーは値を丸ごと置き換えます。入れ子を部分的に合成したり、配列を連結したりはしません。
@@ -150,7 +155,7 @@ sidebar:
 | 8 | `jsonRecordList` の `url`、`stringArray`、`nullOrMissing` |
 | 9 | `jsonRecordList` の `optionalStringArray` |
 | 10 | `playback` の `webPage`・`sharedLink`、動画解決の `webViewMedia` |
-| 11 | `fragments`、`closedAnchorIndex`、`requireExactPageSize`、`itemHydration.when`、`videoResolver[].requires`、`isTextContentType`、`isXPostURL`、`urlQueryItem`、`jsonQuery`、カスタムソースの共有フォルダ |
+| 11 | `fragments`、`closedAnchorIndex`、`requireExactPageSize`、`itemHydration.when`、`videoResolver[].requires`、`isTextContentType`、`isXPostURL`、`urlQueryItem`、`jsonQuery`、カスタムソースの共有フォルダ、iMons の「Xで開く」で使う [`postURLResolver`](/docs/custom-sources/playback#元の投稿を-x-で開く) |
 
 ## エディタで構造を検査する
 
