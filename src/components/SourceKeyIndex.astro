@@ -1,6 +1,7 @@
 ---
 import { sections } from "@/data/source-keys.mjs";
 
+const columns = ["キー名", "型", "必須条件", "説明・記入例"];
 const labels = new Map(sections.flatMap(({ groups }) => groups.map(({ id, title }) => [id, title] as const)));
 ---
 
@@ -19,35 +20,45 @@ const labels = new Map(sections.flatMap(({ groups }) => groups.map(({ id, title 
     <span>「必須」はその設定で省けないキーです。「オブジェクト」などのリンクで中身を確認できます。</span>
     <span>キー名を選ぶと、同じ階層の設定も確認できます。</span>
   </p>
+  <table class="results" aria-label="キーの検索結果" hidden data-pagefind-ignore>
+    <thead><tr>{columns.map((label) => <th scope="col">{label}</th>)}</tr></thead>
+    <tbody></tbody>
+  </table>
   <nav aria-label="キー一覧の目次" data-pagefind-ignore>
     {sections.map(({ id, title }) => <a href={"#" + id}>{title}</a>)}
   </nav>
   {sections.map((section) => (
     <section aria-labelledby={section.id}>
       <h2 id={section.id}>{section.title}</h2>
-      {section.groups.map((group) => (
-        <details id={group.id} open={group.id === "source"}>
+      {section.groups.map((group, i) => (
+        <details id={group.id} open={i === 0}>
           <summary>
             <span>{group.title}</span>
             {group.path && <code>{group.path}</code>}
           </summary>
           {group.note && <p>{group.note}</p>}
-          <dl>
-            {group.keys.map(([key, type, need, help, child]) => (
-              <div class="entry" id={group.id + "." + key} data-key={key} data-child={child} data-rule-map={child === "fieldRule" && type === "辞書" ? true : undefined}>
-                <dt>
-                  <a class="key" href={"#" + group.id + "." + key}>
-                    <code><span class="prefix">{group.path ? group.path + "." : ""}</span>{key}</code>
-                  </a>
-                  <span class="meta">
-                    <span class:list={{ required: need === "必須" }}>{need}</span>
-                    {child ? <a href={"#" + child} title={labels.get(child)} aria-label={type + "：" + labels.get(child)}>{type}</a> : type}
-                  </span>
-                </dt>
-                <dd>{help.split("`").map((text, index) => index % 2 ? <code>{text}</code> : text)}</dd>
-              </div>
-            ))}
-          </dl>
+          <table aria-label={group.title}>
+            <thead data-pagefind-ignore><tr>{columns.map((label) => <th scope="col">{label}</th>)}</tr></thead>
+            <tbody>
+              {group.keys.map(([key, type, need, help, child]) => (
+                <tr
+                  id={group.id + "." + key}
+                  data-key={key}
+                  data-child={child}
+                  data-rule-map={child === "fieldRule" && type === "辞書" ? true : undefined}
+                >
+                  <th scope="row">
+                    <a class="key" href={"#" + group.id + "." + key}>
+                      <code><span class="prefix">{group.path?.split(".").map((part) => <>{part}.<wbr /></>)}</span>{key}</code>
+                    </a>
+                  </th>
+                  <td>{child ? <a href={"#" + child} title={labels.get(child)} aria-label={type + "：" + labels.get(child)}>{type}</a> : type}</td>
+                  <td class:list={{ required: need === "必須" }}>{need}</td>
+                  <td>{help.split("`").map((text, index) => index % 2 ? <code>{text}</code> : text)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
           <a class="guide" href={"/docs/custom-sources/" + group.guide}>「{group.title}」の解説を読む</a>
         </details>
       ))}
@@ -61,6 +72,10 @@ const labels = new Map(sections.flatMap(({ groups }) => groups.map(({ id, title 
 </script>
 
 <style>
+  :global(main:has(#key-index)) {
+    --sl-content-width: 64rem;
+  }
+
   #key-index {
     container-type: inline-size;
     overflow-wrap: anywhere;
@@ -76,7 +91,7 @@ const labels = new Map(sections.flatMap(({ groups }) => groups.map(({ id, title 
     color: var(--im-mint);
   }
 
-  .label, .input, nav, .meta {
+  .label, .input, nav {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -92,7 +107,7 @@ const labels = new Map(sections.flatMap(({ groups }) => groups.map(({ id, title 
     margin-bottom: 0.5rem;
   }
 
-  [role="status"], .hint, details p, .meta, .back {
+  [role="status"], .hint, details p, .back {
     color: var(--im-muted);
     font-size: 0.875rem;
     font-weight: 400;
@@ -121,7 +136,7 @@ const labels = new Map(sections.flatMap(({ groups }) => groups.map(({ id, title 
     display: none;
   }
 
-  .filtering:has(details:not([hidden])) .hint span:last-child {
+  .filtering:has(.results:not([hidden])) .hint span:last-child {
     display: inline;
   }
 
@@ -201,20 +216,63 @@ const labels = new Map(sections.flatMap(({ groups }) => groups.map(({ id, title 
     margin-bottom: 0.75rem;
   }
 
-  .entry {
-    display: grid;
-    grid-template-columns: 32% minmax(0, 1fr);
-    gap: 1rem;
-    padding-block: 0.875rem;
-    border-top: 1px solid var(--im-border);
+  table {
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
   }
 
-  .entry:target, details:target > summary {
+  #key-index :is(th, td) {
+    min-width: 0;
+    padding: 0.75rem 0.625rem;
+    border-bottom: 1px solid var(--im-border);
+    text-align: left;
+  }
+
+  thead {
+    position: sticky;
+    top: var(--sl-nav-height);
+    z-index: 1;
+    background: var(--im-surface);
+  }
+
+  thead th:first-child {
+    width: 24%;
+  }
+
+  .results thead th:first-child {
+    width: 31%;
+  }
+
+  thead th:nth-child(2) {
+    width: 8.5rem;
+  }
+
+  td:nth-child(2) {
+    word-break: keep-all;
+  }
+
+  thead th:nth-child(3) {
+    width: 6.75rem;
+  }
+
+  thead, td:not(:last-child) {
+    font-size: 0.875rem;
+  }
+
+  td:not(:last-child, .required) {
+    color: var(--im-muted);
+  }
+
+  tr {
+    scroll-margin-block-start: 1.75rem;
+  }
+
+  tr:target, details:target > summary {
     background-color: var(--im-ink);
   }
 
   .key {
-    min-width: 0;
     text-decoration: none;
   }
 
@@ -223,23 +281,18 @@ const labels = new Map(sections.flatMap(({ groups }) => groups.map(({ id, title 
   }
 
   #key-index code {
+    word-break: normal;
     overflow-wrap: anywhere;
   }
 
-  .key code {
+  #key-index .key code {
+    padding: 0;
     color: var(--im-mint);
     font-weight: 600;
     font-size: 0.9375rem;
   }
 
-  .meta {
-    flex-wrap: wrap;
-    gap: 0 0.75rem;
-    margin-top: 0.25rem;
-    font-size: 0.8125rem;
-  }
-
-  dd code {
+  td code {
     display: inline-block;
     max-width: 100%;
     vertical-align: top;
@@ -251,30 +304,21 @@ const labels = new Map(sections.flatMap(({ groups }) => groups.map(({ id, title 
     margin-top: 0.5rem;
   }
 
-  .prefix, .filtering :is(nav, h2, summary, details p, .guide, .back) {
+  .prefix, .filtering :is(nav, section) {
     display: none;
   }
 
-  .filtering .prefix, .entry:target .prefix {
+  .filtering .prefix, tr:target .prefix {
     display: inline;
     color: var(--im-muted);
     font-weight: 400;
-  }
-
-  .filtering details {
-    border: 0;
-    padding: 0;
-  }
-
-  .filtering .entry {
-    grid-template-columns: 40% minmax(0, 1fr);
   }
 
   .filtering .hint {
     margin-bottom: 1rem;
   }
 
-  @container (max-width: 38rem) {
+  @container (max-width: 42rem) {
     nav {
       column-gap: 1rem;
       font-size: 0.875rem;
@@ -285,20 +329,39 @@ const labels = new Map(sections.flatMap(({ groups }) => groups.map(({ id, title 
       margin: 0.25rem 0 0 1rem;
     }
 
-    .entry, .filtering .entry {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0.5rem;
+    table, thead, tbody {
+      display: block;
     }
 
-    dt {
-      display: flex;
+    tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 5.5rem 5.5rem;
       align-items: baseline;
-      flex-wrap: wrap;
-      gap: 0.25rem 0.75rem;
+      border-bottom: 1px solid var(--im-border);
     }
 
-    .meta {
-      margin-top: 0;
+    #key-index :is(th, td) {
+      width: auto;
+      border: 0;
+      padding: 0.625rem 0.25rem;
+    }
+
+    #key-index td:last-child {
+      grid-column: 1 / -1;
+      padding-top: 0;
+    }
+
+    thead th:last-child {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+
+    thead, td:not(:last-child) {
+      font-size: 0.8125rem;
+    }
+
+    #key-index .key code {
+      font-size: clamp(0.8125rem, 4.5cqi, 0.875rem);
     }
   }
 </style>

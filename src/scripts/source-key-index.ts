@@ -5,13 +5,14 @@ const search = index.querySelector<HTMLElement>('[role="search"]')!;
 const input = index.querySelector("input")!;
 const reset = index.querySelector("button")!;
 const resultCount = index.querySelector<HTMLElement>('[role="status"]')!;
-const groups = [...index.querySelectorAll("details")];
+const results = index.querySelector<HTMLTableElement>(".results")!;
 
-const entries = [...index.querySelectorAll<HTMLElement>("[data-key]")].map((row) => {
+const entries = [...index.querySelectorAll<HTMLTableRowElement>("[data-key]")].map((row) => {
   const group = row.closest("details")!;
   const prefix = row.querySelector<HTMLElement>(".prefix")!;
   return {
     row, group, prefix,
+    body: row.closest("tbody")!,
     parent: prefix.textContent ?? "",
     name: normalize(row.dataset.key!),
     child: row.dataset.child,
@@ -31,13 +32,15 @@ function findKeys(query: string) {
   return entries.filter(({ text, title }) => terms.every((term) => text.includes(term) || title.includes(term)));
 }
 
-let expanded: HTMLDetailsElement[] = [];
 function filter() {
   const value = input.value.normalize("NFKC").trim().replace(/^["`]|["`]$/g, "");
   const query = normalize(value);
   const active = Boolean(query);
-  if (!index.classList.contains("filtering")) expanded = groups.filter((group) => group.open);
-  index.classList.toggle("filtering", active);
+  // Move the original rows so filtered keys share one header and keep their deep links.
+  if (active !== index.classList.contains("filtering")) {
+    index.classList.toggle("filtering", active);
+    for (const { row, body } of entries) (active ? results.tBodies[0] : body).append(row);
+  }
   reset.hidden = !input.value;
   const matches = new Set(active ? findKeys(query) : entries);
   const dot = value.lastIndexOf(".");
@@ -45,13 +48,14 @@ function filter() {
     entry.row.hidden = !matches.has(entry);
     if (entry.row.hidden) continue;
     const suffix = normalize(entry.parent + entry.name).endsWith("." + query);
-    entry.prefix.textContent = dot > 0 && !suffix && query.endsWith("." + entry.name)
+    const path = dot > 0 && !suffix && query.endsWith("." + entry.name)
       ? value.slice(0, dot + 1) : entry.parent;
+    if (entry.prefix.textContent !== path) {
+      const parts = path.split(".").slice(0, -1);
+      entry.prefix.replaceChildren(...parts.flatMap((part) => [part + ".", document.createElement("wbr")]));
+    }
   }
-  for (const group of groups) {
-    group.hidden = !group.querySelector("[data-key]:not([hidden])");
-    group.open = active ? !group.hidden : expanded.includes(group);
-  }
+  results.hidden = !active || !matches.size;
   resultCount.textContent = !active ? "" : matches.size ? matches.size + " 件" : "一致するキーがありません。別の言葉でお試しください。";
 }
 
