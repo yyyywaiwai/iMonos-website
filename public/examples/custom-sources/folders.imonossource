@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 2,
+  "minEngineVersion": 11,
+  "id": "sample_folders",
+  "name": "Sample Folders",
+  "homepage": "https://clips.example",
+  "presentation": "sharedFolder",
+  "folderDriver": "gofile",
+  "allowedHosts": ["gofile.io"],
+  "home": {
+    "request": { "url": "{{homepage}}/folders" },
+    "response": { "type": "json" },
+    "parser": {
+      "items": "folders",
+      "fields": {
+        "id": { "path": "id" },
+        "altText": { "path": "name" },
+        "thumbnailURL": { "path": "image" },
+        "redirectURL": { "path": "share" }
+      }
+    }
+  }
+}

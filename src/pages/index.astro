@@ -4,29 +4,14 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import Container from "@/components/Container.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
-import { Badge, badgeVariants } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 
-// `asChild` cannot work from `.astro`: Astro hands children to React as an
-// `<astro-slot>` string, so Radix's Slot has no element to merge props into.
-// Styling the anchor directly keeps these links free of any client JS.
-const ctaClass = cn(buttonVariants(), "h-11 gap-2 px-6 text-sm");
-const ctaOutlineClass = cn(
-  buttonVariants({ variant: "outline" }),
-  "h-11 gap-2 px-6 text-sm",
-);
+const docs = "/docs/custom-sources";
 
-// shadcn's CardTitle is a <div>; feature names need to stay real headings so
-// screen-reader users can still navigate the list.
-const cardTitleClass = "font-heading text-lg leading-snug font-medium tracking-tight";
-
-// Labels and URLs follow FeedSource.allCases in ~/iMonos.
+// Keep the names and order in sync with FeedSource.allCases.
 const sources = [
   { name: "monsnode", href: "https://monsnode.com" },
-  { name: "Coming Bird", href: "https://comingbird.yyyywaiwai.com", badge: "Beta" },
   { name: "twishare", href: "https://twishare.net" },
   { name: "twivideo", href: "https://twivideo.net" },
   { name: "javtwi", href: "https://javtwi.com" },
@@ -35,450 +20,304 @@ const sources = [
   { name: "xget", href: "https://xget.cx" },
   { name: "gofile douga", href: "https://gofile-douga.com" },
   { name: "TwiXive", href: "https://twixive.net" },
+  { name: "Linkex douga", href: "https://linkex-douga.com" },
 ];
 
-const sourceBadgeClass = cn(
-  badgeVariants({ variant: "outline" }),
-  "h-7 gap-1.5 px-3 font-normal",
-);
-
-const comingBirdSignals = [
-  { label: "Ranking by", values: ["再生数", "DL数", "お気に入り数"] },
-  { label: "Period", values: ["24時間", "3日間", "週間", "30日間"] },
-];
-
-const comingBirdDetails = [
-  {
-    title: ["新着とランキングを、", "みんなで育てる"],
-    body: "アプリ内の反応を集計し、専用の新着フィードとランキングへ反映。各動画には現在の件数が表示されます。",
-  },
-  {
-    title: ["本文やユーザー名から", "探せる"],
-    body: "Coming Bird内を全文、本文、ユーザー名で検索できます。XのURLから動画を取り込むこともできます。",
-  },
-  {
-    title: ["不適切な動画は", "アプリから報告"],
-    body: "著作権侵害や不適切な内容を、フィードや動画詳細からComing Birdへ直接報告できます。",
-  },
-  {
-    title: ["データ共有は、", "自分で選べる"],
-    body: "共有されるのは個人を特定できる情報を含まない動画メタデータのみ。協力するかは初回設定で選べ、あとからいつでも変更できます。",
-  },
+const guides = [
+  { slug: "builder", label: "Builder でサイトを開いて作る" },
+  { slug: "form", label: "iMons のフォームで作る" },
+  { slug: "quickstart", label: "サンプルを使って JSON を書く" },
+  { slug: "import", label: "受け取ったソースを取り込む" },
 ];
 
 const features = [
   {
-    name: "Home",
-    body: "複数ソースのフィードを切り替え、リストまたは2〜8列のグリッドで閲覧。表示方法やカルーセルの位置も自分に合わせて調整できます。",
-    shot: "/res/app/feature-home.jpg",
-    alt: "安全な撮影用データを表示したiMonsのホーム画面",
+    name: "ホームと検索",
+    body: "新着はリストか 2〜8 列のグリッドで表示でき、カルーセルは画面上部に固定できます。monsnode ではタグや投稿者を検索し、人気順と新着順を切り替えられます。",
   },
   {
-    name: "Search",
-    body: "対応ソースのタグやユーザーを検索。人気順と新着順を切り替えて、目的の動画を発見できます。",
-    shot: "/res/app/feature-search.jpg",
-    alt: "安全な撮影用データによるiMonsの検索結果画面",
+    name: "ランキング",
+    body: "サイトごとに人気の動画を表示します。対応するサイトでは、24 時間、週間、月間などの期間を選べます。",
   },
   {
-    name: "Ranking",
-    body: "ソースごとのランキングを確認。24時間、週間、月間などの期間を切り替えられます。",
-    shot: "/res/app/feature-ranking.jpg",
-    alt: "安全な撮影用データによるiMonsのランキング画面",
+    name: "X から保存",
+    body: "投稿の URL を貼り付けるか、X の共有メニューから iMons に送ります。設定では、動画の URL を調べるサービスを選んだり、自動ダウンロードをオンにしたりできます。",
   },
   {
-    name: "Download",
-    body: "XのURLやShare Extensionから動画を追加して保存。URL解決サービスや自動ダウンロードも設定できます。",
-    shot: "/res/app/feature-download.jpg",
-    alt: "iMonsの外部動画サービスと自動ダウンロード設定画面",
+    name: "お気に入り",
+    body: "動画や投稿者をフォルダに分け、Google Drive で同期できます。「保存」タブでは、スナップショットや視聴履歴も見返せます。",
   },
   {
-    name: "Favorites",
-    body: "動画とユーザーをフォルダ、スナップショット、視聴履歴で整理。Google Drive同期にも対応します。",
-    shot: "/res/app/feature-favorites.jpg",
-    alt: "安全な撮影用データによるiMonsの保存済み画面",
+    name: "再生",
+    body: "Shorts では上下のスワイプで動画を切り替えられます。別のアプリを使いながら見るときは、ピクチャ・イン・ピクチャが使えます。",
   },
   {
-    name: "Player",
-    body: "通常再生、Shorts、PiPに対応。消失した動画はWayback Machineから再生候補を探せます。",
-    shot: "/res/app/feature-player.jpg",
-    alt: "安全な撮影用データによるiMonsの動画プレイヤー画面",
+    name: "アプリロック",
+    body: "Face ID や Touch ID で iMons をロックできます。アプリを切り替えたときに画面の内容を隠すこともできます。",
   },
 ];
 
 const downloads = [
   {
     href: "/install/altstore-pal/prerequisites.html",
-    title: "AltStore PAL インストール手順",
-    note: "日本とEU向け / iOS 26.2以上",
+    title: "AltStore PAL でインストール",
+    note: "日本で iPhone を使う場合の手順",
     Icon: ArrowRight,
-    primary: true,
   },
   {
     href: "/install/altstore-pal/faq.html",
-    title: "AltStore PAL よくある質問",
-    note: "導入前後のトラブルシューティング",
+    title: "AltStore PAL のよくある質問",
+    note: "インストールや起動で困ったときに",
     Icon: ArrowRight,
   },
   {
     href: "https://eichi.yyyywaiwai.com/ipas/iMons-unsigned.ipa",
-    title: "IPAをダウンロード",
-    note: "通常版 / 署名なし",
+    title: "通常版の IPA をダウンロード",
+    note: "署名なし・パソコンでの署名が必要です",
     Icon: ArrowDown,
   },
   {
     href: "https://eichi.yyyywaiwai.com/ipas/iMons-filepickerfix.ipa",
-    title: "FilePicker修正版",
-    note: "署名なし / ファイル選択の問題を修正",
+    title: "FilePicker 修正版の IPA をダウンロード",
+    note: "署名なし・通常版でファイルを選べない場合に",
     Icon: ArrowDown,
   },
 ];
 
-const secondaryLinks = [
-  {
-    href: "https://discord.com/invite/DfRhN8uFjX",
-    kicker: "Support",
-    title: "インストールで困ったらDiscordへ",
-  },
-  {
-    href: "https://imons-android.tqmane.dev/",
-    kicker: "Android",
-    title: "Android版はこちら",
-  },
-];
+const action = "h-12 gap-2 px-5 text-sm max-[380px]:flex-1 max-[380px]:px-2";
+const textLink = "inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary underline-offset-4 hover:underline";
+const sectionTitle = "text-[clamp(1.625rem,4vw,2.5rem)] leading-snug font-semibold";
 ---
 
 <BaseLayout
-  title="iMons - Get yourself going."
-  description="iMons - unofficial Twitter saved-ranking client for iOS"
+  title="iMons — iPhone と iPad で X の動画を探して保存"
+  description="iMons は X の動画を探して再生・保存できる非公式アプリです。カスタムコンテンツソースの追加や、Linkex・Gofile の共有リンクからのダウンロードにも対応しています。"
   canonicalPath="/"
   ogImage="/og-image.png"
 >
-  <SiteHeader isHome />
+  <SiteHeader />
 
-  <main id="main-content">
-    <!-- Hero -->
-    <section id="top" class="border-b border-border">
-      <Container
-        class="grid items-center gap-16 py-20 lg:grid-cols-[1.1fr_0.9fr] lg:py-28"
-      >
-        <div>
-          <Badge variant="secondary" className="h-6 px-3 font-normal">
-            Unofficial X video client for iOS
-          </Badge>
-
-          <h1
-            class="mt-6 text-4xl leading-[1.15] font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl"
-          >
-            <span class="ph">ソース横断から</span><span class="ph">保存まで、</span
-            ><span class="ph text-muted-foreground">これ一つで。</span>
+  <main id="main-content" tabindex="-1">
+    <section id="top" aria-labelledby="title" class="border-b border-border">
+      <Container class="grid items-center gap-10 pt-12 md:grid-cols-[0.95fr_1.05fr] md:gap-8 md:pt-0 lg:gap-12">
+        <div class="md:py-16">
+          <p class="text-sm font-medium text-muted-foreground">iPhone・iPad 用の非公式アプリ（18 歳以上）</p>
+          <h1 id="title" class="mt-4 text-[clamp(1.875rem,9vw,3.5rem)] leading-[1.25] font-semibold md:text-[clamp(2.25rem,4.625vw,3.5rem)]">
+            X の動画を探して、<br />手元に保存
           </h1>
-
-          <p class="mt-6 max-w-xl leading-8 text-muted-foreground">
-            10のX動画系コンテンツソースを横断。フィード、検索、ランキング、再生、保存まで、ひとつのアプリで完結します。
+          <p class="mt-6 max-w-md leading-8 text-muted-foreground">
+            公式ソース {sources.length} 件のほか、よく見るサイトもカスタムソースとして iMons に追加できます。Linkex や Gofile の共有リンクからは、選んだ動画をまとめてダウンロードできます。
           </p>
-
-          <div class="mt-9 flex flex-wrap gap-3">
-            <a href="#download" class={ctaClass}>
-              Download iMons
-              <ArrowRight className="size-4" />
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <a href="#download" class={cn(buttonVariants(), action)}>
+              iMons を入手
+              <ArrowDown className="size-4" strokeWidth={1.5} aria-hidden="true" />
             </a>
-            <a href="#features" class={ctaOutlineClass}>See Features</a>
+            <a href={docs} class={cn(buttonVariants({ variant: "outline" }), action)}>
+              ソースの作り方
+              <ArrowRight className="size-4" strokeWidth={1.5} aria-hidden="true" />
+            </a>
           </div>
         </div>
-
-        <div class="flex flex-col items-center lg:items-end">
+        <div class="screens">
           <img
-            src="/app-icon.png"
-            alt="iMons App Icon"
-            width="1080"
-            height="1080"
+            src="/res/app/feature-home.jpg"
+            alt="iMons のホーム。サムネイル、動画のタイトル、投稿者が並ぶリスト"
+            width="368"
+            height="700"
             fetchpriority="high"
-            class="size-40 rounded-3xl ring-1 ring-foreground/10 sm:size-48"
           />
-          <p class="mt-6 text-xl font-semibold tracking-tight">iMons</p>
-          <p class="mt-1 text-sm text-muted-foreground">Get yourself going.</p>
+          <img
+            src="/res/app/feature-player.jpg"
+            alt="動画の再生画面。映像の下に全画面表示とプレビューの操作ボタンがある"
+            width="368"
+            height="700"
+          />
         </div>
       </Container>
     </section>
 
-    <!-- Source strip -->
-    <section aria-label="対応ソース" class="border-b border-border">
-      <Container class="grid gap-6 py-10 md:grid-cols-[180px_1fr] md:gap-10">
-        <p class="text-sm font-medium text-muted-foreground">
-          10 sources, one app
-        </p>
-        <ul class="flex flex-wrap gap-2">
-          {
-            sources.map(({ name, href, badge }) => (
-              <li>
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="noreferrer"
-                  class={sourceBadgeClass}
-                >
-                  {name}
-                  {badge && (
-                    <span class="text-[0.625rem] tracking-wide text-muted-foreground uppercase">
-                      {badge}
-                    </span>
-                  )}
-                </a>
-              </li>
-            ))
-          }
+    <section id="sources" aria-labelledby="sources-title" class="border-b border-border">
+      <Container class="grid gap-5 py-8 lg:grid-cols-[17rem_1fr] lg:items-center lg:gap-16 lg:py-10">
+        <div>
+          <h2 id="sources-title" class="text-lg font-semibold">公式コンテンツソース</h2>
+          <p class="mt-2 text-sm leading-6 text-muted-foreground">
+            検索は monsnode、ランキングは Twitter動画保管庫を除く {sources.length - 1} サイトで使えます。
+          </p>
+        </div>
+        <ul class="grid grid-cols-2 gap-x-3 sm:grid-cols-[repeat(5,max-content)] sm:justify-between" role="list">
+          {sources.map(({ name, href }) => (
+            <li>
+              <a href={href} target="_blank" rel="noreferrer" class="inline-flex min-h-11 items-center gap-1 text-sm transition-colors hover:text-primary">
+                {name}
+                <ArrowUpRight className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
+              </a>
+            </li>
+          ))}
         </ul>
       </Container>
     </section>
 
-    <!-- Coming Bird -->
-    <section aria-labelledby="coming-bird-title" class="border-b border-border">
-      <Container class="py-24 lg:py-32">
-        <div class="grid gap-16 lg:grid-cols-2 lg:gap-24">
-          <div data-reveal>
-            <div class="flex items-center gap-2">
-              <p class="text-sm font-medium text-muted-foreground">
-                Coming Bird
-              </p>
-              <Badge variant="outline" className="font-normal">Beta</Badge>
-            </div>
-
-            <h2
-              id="coming-bird-title"
-              class="mt-5 text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl"
-            >
-              <span class="ph">みんなの反応が、</span><span class="ph"
-                >次の発見をつくる。</span
-              >
-            </h2>
-
-            <p class="mt-6 max-w-xl leading-8 text-muted-foreground">
-              iMonsユーザーの再生、ダウンロード、お気に入りをもとに、新しい動画や注目されている動画を見つけられる独自のコンテンツソースです。
-            </p>
-
-            <dl
-              class="mt-10 space-y-4"
-              aria-label="Coming Birdで確認できる指標と期間"
-            >
-              {
-                comingBirdSignals.map(({ label, values }) => (
-                  <div class="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-4">
-                    <dt class="w-24 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                      {label}
-                    </dt>
-                    <dd class="flex flex-wrap gap-2">
-                      {values.map((value) => (
-                        <Badge variant="secondary" className="font-normal">
-                          {value}
-                        </Badge>
-                      ))}
-                    </dd>
-                  </div>
-                ))
-              }
-            </dl>
-          </div>
-
-          <dl class="divide-y divide-border border-y border-border">
-            {
-              comingBirdDetails.map(({ title, body }, i) => (
-                <div
-                  class="grid gap-3 py-7 sm:grid-cols-[minmax(150px,0.8fr)_1.2fr] sm:gap-8"
-                  data-reveal
-                  style={`--reveal-delay:${i * 70}ms`}
-                >
-                  <dt class="font-medium">
-                    {title.map((part) => (
-                      <span class="ph">{part}</span>
-                    ))}
-                  </dt>
-                  <dd class="text-sm leading-7 text-muted-foreground">{body}</dd>
-                </div>
-              ))
-            }
-          </dl>
-        </div>
-
-        <p
-          class="mt-16 border-t border-border pt-6 text-xs text-muted-foreground"
-        >
-          Coming
-          Birdはベータ版です。外部サービスや運用状況により、一部機能を利用できない場合があります。
-        </p>
-      </Container>
-    </section>
-
-    <!-- Features -->
-    <section
-      id="features"
-      aria-labelledby="features-title"
-      class="border-b border-border"
-    >
-      <Container class="py-24 lg:py-32">
-        <div class="max-w-2xl" data-reveal>
-          <p class="text-sm font-medium text-muted-foreground">Features</p>
-          <h2
-            id="features-title"
-            class="mt-4 text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl lg:text-5xl"
-          >
-            <span class="ph">探す、見つける、</span><span class="ph"
-              >残しておく。</span
-            >
+    <section id="custom-sources" aria-labelledby="custom-title" class="border-b border-border bg-card">
+      <Container class="grid items-center gap-10 pt-14 md:grid-cols-2 md:pt-0 lg:gap-20">
+        <div class="md:py-16 lg:py-20">
+          <h2 id="custom-title" class={sectionTitle}>
+            <span class="mb-4 block text-base font-medium text-primary">カスタムコンテンツソース</span>
+            いつも見るサイトを<br />iMons に追加
           </h2>
-          <p class="mt-5 leading-8 text-muted-foreground">
-            コンテンツとの距離を縮めるための機能を、ひとつのアプリにまとめました。
+          <p class="mt-5 max-w-lg leading-8 text-muted-foreground">
+            iMonos Source Builder でサイトを開き、一覧から動画を 1 件選びます。Builder が同じ並びの動画を見つけて下書きを作るので、別の動画や次のページでも試してから iMons に取り込めます。
           </p>
-        </div>
-
-        <div class="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {
-            features.map(({ name, body, shot, alt }, i) => (
-              <div data-reveal style={`--reveal-delay:${(i % 3) * 70}ms`}>
-                <Card className="h-full gap-6 pb-0 [--card-spacing:--spacing(6)]">
-                  <CardHeader>
-                    <h3 class={cardTitleClass}>{name}</h3>
-                    <CardDescription className="mt-1 leading-7">
-                      {body}
-                    </CardDescription>
-                  </CardHeader>
-                  <div class="h-52 overflow-hidden px-6">
-                    <img
-                      src={shot}
-                      alt={alt}
-                      width="368"
-                      height="700"
-                      loading="lazy"
-                      class="w-full rounded-t-lg ring-1 ring-foreground/10"
-                    />
-                  </div>
-                </Card>
-              </div>
-            ))
-          }
-        </div>
-
-        <div class="mt-5" data-reveal>
-          <Card
-            className="grid items-center gap-8 pb-0 sm:grid-cols-2 [--card-spacing:--spacing(6)]"
-          >
-            <CardHeader>
-              <h3 class={cardTitleClass}>App Lock</h3>
-              <CardDescription className="mt-1 max-w-md leading-7">
-                Face
-                IDとTouch IDによるアプリロックとプライバシーオーバーレイに対応します。
-              </CardDescription>
-            </CardHeader>
-            <div class="h-52 overflow-hidden px-6 sm:h-60">
-              <img
-                src="/res/app/feature-security.jpg"
-                alt="iMonsのFace ID、Touch IDとファイル表示設定画面"
-                width="368"
-                height="650"
-                loading="lazy"
-                class="w-full rounded-t-lg ring-1 ring-foreground/10"
-              />
-            </div>
-          </Card>
-        </div>
-      </Container>
-    </section>
-
-    <!-- Download -->
-    <section id="download" aria-labelledby="download-title">
-      <Container
-        class="grid gap-16 py-24 lg:grid-cols-[0.9fr_1.1fr] lg:gap-24 lg:py-32"
-      >
-        <div class="lg:sticky lg:top-28 lg:self-start" data-reveal>
-          <p class="text-sm font-medium text-muted-foreground">Download</p>
-          <h2
-            id="download-title"
-            class="mt-4 text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl"
-          >
-            <span class="ph">あなたの環境に</span><span class="ph"
-              >合う方法で。</span
-            >
-          </h2>
-          <p class="mt-5 leading-8 text-muted-foreground">
-            iOS 17.0以上に対応。まずは AltStore PAL の手順を確認してください。iOS
-            26.2以上では単体インストールが可能です。それ以外の環境ではIPAのサイドロードを利用できます。
-          </p>
-
-          <Separator className="mt-10" />
-          <ul class="divide-y divide-border">
-            {
-              secondaryLinks.map(({ href, kicker, title }) => (
-                <li>
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noreferrer"
-                    class="group flex items-center justify-between gap-4 rounded-sm py-4 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-                  >
-                    <span>
-                      <span class="block text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                        {kicker}
-                      </span>
-                      <span class="mt-1 block text-sm font-medium">{title}</span>
-                    </span>
-                    <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                  </a>
-                </li>
-              ))
-            }
+          <ul class="mt-6 divide-y divide-border border-y border-border" role="list">
+            {guides.map(({ label, slug }) => (
+              <li>
+                <a class="flex min-h-14 items-center justify-between gap-3 py-3 font-medium transition-colors hover:text-primary" href={`${docs}/${slug}`}>
+                  {label}
+                  <ArrowRight className="size-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                </a>
+              </li>
+            ))}
           </ul>
         </div>
+        <div class="builder-screen md:col-start-1 md:row-start-1">
+          <img
+            src="/res/app/builder-overview.png"
+            alt="Builder の「ソースの概要」。一覧のテスト、機能の追加、iMons への共有を選べる"
+            width="365"
+            height="795"
+            loading="lazy"
+          />
+        </div>
+      </Container>
+    </section>
 
-        <ul
-          class="divide-y divide-border overflow-hidden rounded-xl ring-1 ring-foreground/10"
-        >
-          {
-            downloads.map(({ href, title, note, Icon, primary }, i) => (
-              <li data-reveal style={`--reveal-delay:${i * 70}ms`}>
-                <a
-                  href={href}
-                  class:list={[
-                    "group flex items-center gap-5 px-6 py-6 transition-colors focus-visible:-outline-offset-2 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-                    primary
-                      ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                      : "hover:bg-muted/50",
-                  ]}
-                >
-                  <span
-                    class:list={[
-                      "text-xs font-medium tabular-nums",
-                      primary
-                        ? "text-primary-foreground/70"
-                        : "text-muted-foreground",
-                    ]}
-                  >
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span class="min-w-0 flex-1">
-                    <span class="block font-medium tracking-tight">{title}</span>
-                    <span
-                      class:list={[
-                        "mt-1 block text-xs",
-                        primary
-                          ? "text-primary-foreground/70"
-                          : "text-muted-foreground",
-                      ]}
-                    >
-                      {note}
-                    </span>
-                  </span>
-                  <Icon className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
-                </a>
-              </li>
-            ))
-          }
+    <section id="features" aria-labelledby="features-title" class="border-b border-border">
+      <Container class="grid gap-10 py-14 md:grid-cols-[0.85fr_1.15fr] md:gap-12 lg:gap-20 lg:py-20">
+        <div class="md:sticky md:top-28 md:self-start">
+          <h2 id="features-title" class={sectionTitle}>
+            Linkex と Gofile の<br />共有リンクから保存
+          </h2>
+          <p class="mt-5 max-w-lg leading-8 text-muted-foreground">
+            「保存」タブの「DL済み」で「＋」を押し、共有リンクを貼り付けます。フォルダ内の動画をプレビューして、必要なものだけをまとめてダウンロードできます。
+          </p>
+          <p class="mt-3 max-w-lg leading-8 text-muted-foreground">
+            ソースの登録は不要です。Linkex を使う場合は、先に iMons の設定からサインインしてください。
+          </p>
+          <a href={`${docs}/shared-folders`} class={cn(textLink, "mt-3")}>
+            共有リンクから保存する手順
+            <ArrowRight className="size-4" strokeWidth={1.5} aria-hidden="true" />
+          </a>
+        </div>
+        <div>
+          <h2 class="sr-only">iMons の主な機能</h2>
+          <dl class="divide-y divide-border border-y border-border">
+            {features.map(({ name, body }) => (
+              <div class="grid gap-2 py-5 lg:grid-cols-[7rem_1fr] lg:gap-5">
+                <dt class="leading-7 font-medium">{name}</dt>
+                <dd class="text-sm leading-7 text-muted-foreground">{body}</dd>
+              </div>
+            ))}
+          </dl>
+          <p class="mt-5 text-sm leading-7 text-muted-foreground">
+            元の動画が消えているときは、Wayback Machine に残っている映像を探せます。
+          </p>
+        </div>
+      </Container>
+    </section>
+
+    <section id="download" aria-labelledby="download-title">
+      <Container class="grid gap-8 py-14 md:grid-cols-2 md:gap-12 lg:gap-20 lg:py-20">
+        <div>
+          <h2 id="download-title" class={sectionTitle}>iMons をダウンロード</h2>
+          <p class="mt-5 leading-8 text-muted-foreground">
+            iMons は iOS・iPadOS 17 以降に対応しています。日本国内で AltStore PAL を利用するには、iOS 26.2 以降の iPhone と、国または地域を日本に設定した Apple Account が必要です。
+          </p>
+          <p class="mt-3 leading-8 text-muted-foreground">
+            iPad など、AltStore PAL が使えない環境では、IPA ファイルをパソコンで署名してインストールしてください。
+          </p>
+          <div class="mt-4 flex flex-wrap gap-x-6">
+            <a href="https://discord.com/invite/DfRhN8uFjX" target="_blank" rel="noreferrer" class={textLink}>
+              Discord で相談する
+              <ArrowUpRight className="size-4" strokeWidth={1.5} aria-hidden="true" />
+            </a>
+            <a href="https://imons-android.tqmane.dev/" target="_blank" rel="noreferrer" class={textLink}>
+              Android 版
+              <ArrowUpRight className="size-4" strokeWidth={1.5} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+        <ul class="divide-y divide-border self-start border-y border-border" role="list">
+          {downloads.map(({ href, title, note, Icon }) => (
+            <li>
+              <a href={href} class="flex items-center justify-between gap-4 py-5 transition-colors hover:text-primary">
+                <span>
+                  <span class="block font-medium">{title}</span>
+                  <span class="mt-1 block text-sm leading-6 text-muted-foreground">{note}</span>
+                </span>
+                <Icon className="size-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+              </a>
+            </li>
+          ))}
         </ul>
+        <p class="text-sm leading-7 text-muted-foreground md:col-span-2">
+          配信元の仕様変更や公開状況によっては、動画を再生・保存できない場合があります。動画は権利者が認めている範囲で保存してください。
+        </p>
       </Container>
     </section>
   </main>
 
-  <SiteFooter isHome />
-
-  <script>
-    import "@/scripts/site.ts";
-  </script>
+  <SiteFooter />
 </BaseLayout>
+
+<style>
+  .screens,
+  .builder-screen {
+    display: flex;
+    justify-content: center;
+    align-items: start;
+    align-self: end;
+    overflow: clip;
+    height: min(92vw, 23rem);
+    padding: 0.5rem 0.25rem 0;
+  }
+
+  .screens img,
+  .builder-screen img {
+    width: min(100%, 20rem);
+    border-radius: 1.5rem;
+    border: 0.25rem solid #212726;
+    outline: 1px solid #394341;
+  }
+
+  .screens img + img {
+    display: none;
+  }
+
+  @media (min-width: 48rem) {
+    .screens,
+    .builder-screen {
+      height: clamp(28rem, 46vw, 34rem);
+    }
+
+    .screens {
+      margin-top: 4rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .screens {
+      height: min(39vw, 29rem);
+      gap: 1.25rem;
+    }
+
+    .screens img {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .screens img + img {
+      display: block;
+      margin-top: 4rem;
+    }
+  }
+</style>

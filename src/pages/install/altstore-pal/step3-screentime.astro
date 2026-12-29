@@ -7,22 +7,27 @@ import ScreenshotGrid from "@/components/ScreenshotGrid.astro";
 
 const ios27Instructions = [
   {
-    title: "アプリとウェブサイトを開く",
-    body: "設定アプリ ＞ スクリーンタイム ＞ <strong>アプリとウェブサイト</strong> に進みます。",
+    title: "「アプリとウェブサイト」を開く",
+    body: "「設定」で「スクリーンタイム」を開き、<strong>「アプリとウェブサイト」</strong>を選びます。",
   },
   {
-    title: "制限の設定を開く",
-    body: "上部の<strong>「制限」</strong>をタップします。",
+    title: "「制限」を開く",
+    body: "画面上部の<strong>「制限」</strong>をタップします。",
   },
   {
-    title: "年齢制限を「審査適応区分外」に",
-    body: "<strong>「年齢制限指定」</strong>をタップし、一番下の<strong>「審査適応区分外」</strong>にチェックを入れます。",
+    title: "「審査適応区分外」を選ぶ",
+    body: "「年齢制限指定」を開き、一番下の<strong>「審査適応区分外」</strong>にチェックを入れます。",
   },
 ];
 
-const ios27Shots = [1, 2, 3, 4].map((n) => ({
-  src: `/res/scrtime27-${n}.jpg`,
-  alt: `iOS 27 スクリーンタイム設定 ${n}`,
+const ios27Shots = [
+  "スクリーンタイムの「アプリとウェブサイト」",
+  "「アプリとウェブサイト」の「制限」",
+  "「制限」の「年齢制限指定」",
+  "「審査適応区分外」を選んだ画面",
+].map((alt, i) => ({
+  src: `/res/scrtime27-${i + 1}.jpg`,
+  alt: `iOS 27：${alt}`,
   width: 750,
   height: 1624,
 }));
@@ -30,50 +35,59 @@ const ios27Shots = [1, 2, 3, 4].map((n) => ({
 const ios26Instructions = [
   {
     title: "制限をオンにする",
-    body: "設定アプリ ＞ スクリーンタイム ＞ <strong>コンテンツとプライバシーの制限</strong> に進み、一番上のトグルを<strong>オン</strong>にします。",
+    body: "「設定」の「スクリーンタイム」から<strong>「コンテンツとプライバシーの制限」</strong>を開き、一番上のスイッチをオンにします。",
   },
   {
-    title: "ストア制限の設定を開く",
+    title: "コンテンツの設定を開く",
     body: "<strong>「App Store、メディア、Web、およびゲーム」</strong>をタップします。",
   },
   {
-    title: "アプリの制限を「Unrated」に",
-    body: "「アプリ」の項目を選択し、一番下の<strong>「Unrated」</strong>にチェックを入れます。",
+    title: "「Unrated」を選ぶ",
+    body: "「アプリ」を選び、一番下の<strong>「Unrated」</strong>にチェックを入れます。",
   },
 ];
 
-const ios26Shots = [1, 2, 3].map((n) => ({
-  src: `/res/scrtime-${n}.jpg`,
-  alt: `iOS 26 スクリーンタイム設定 ${n}`,
+const ios26Shots = [
+  "「コンテンツとプライバシーの制限」のスイッチと「App Store、メディア、Web、およびゲーム」",
+  "「許可されたメディアサービスコンテンツ」の「アプリ」",
+  "年齢制限指定で「Unrated」を選んだ画面",
+].map((alt, i) => ({
+  src: `/res/scrtime-${i + 1}.jpg`,
+  alt: `iOS 26：${alt}`,
   width: 750,
   height: 1334,
 }));
 ---
 
 <InstallLayout
-  title="スクリーンタイムの設定 - AltStore PAL インストール | iMons"
-  description="iMonsをインストールするためにスクリーンタイムの制限を解除する手順"
+  title="スクリーンタイムの設定 | iMons"
+  description="iOS 26 と iOS 27 の「スクリーンタイム」でアプリの年齢制限指定を確認する手順です。"
   canonicalPath="/install/altstore-pal/step3-screentime.html"
   step={3}
-  kicker="Step 3 of 4"
-  heading="スクリーンタイムの設定"
-  subtitle="iMons（審査適応区分外アプリ）をインストールできるように、制限を一時的に緩和します。"
+  heading={["スクリーンタイムの", "設定"]}
+  subtitle="iMons は 18 歳以上の方が対象です。ご自身で管理している iPhone で、アプリの年齢制限指定を確認してください。この設定は iMons 以外のアプリにも適用されます。"
 >
-  {
-    [
-      { label: "iOS 27をお使いの方", shots: ios27Shots, items: ios27Instructions, open: true },
-      { label: "iOS 26をお使いの方", shots: ios26Shots, items: ios26Instructions, open: false },
-    ].map(({ label, shots, items, open }) => (
-      <details {open} class="group mt-6 rounded-xl bg-card p-6 ring-1 ring-foreground/10">
-        <summary class="flex cursor-pointer list-none items-center justify-between font-medium tracking-tight [&::-webkit-details-marker]:hidden">
-          <h2>{label}</h2>
-          <ChevronDown className="size-5 transition-transform group-open:rotate-180" />
-        </summary>
-        <ScreenshotGrid {shots} />
-        <InstructionList {items} />
-      </details>
-    ))
-  }
+  <div class="mt-8">
+    {
+      [
+        { label: "iOS 27 の場合", shots: ios27Shots, items: ios27Instructions, open: true },
+        { label: "iOS 26 の場合", shots: ios26Shots, items: ios26Instructions, open: false },
+      ].map(({ label, shots, items, open }) => (
+        <details {open} class="group border-t border-border">
+          <summary class="cursor-pointer list-none py-5 transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+            <h2 class="flex items-center justify-between gap-4 text-lg font-medium">
+              {label}
+              <ChevronDown aria-hidden="true" className="size-4 shrink-0 transition-transform group-open:rotate-180" strokeWidth={1.5} />
+            </h2>
+          </summary>
+          <ScreenshotGrid {shots} />
+          <div class="py-8">
+            <InstructionList {items} heading="h3" />
+          </div>
+        </details>
+      ))
+    }
+  </div>
 
   <InstallNav
     prev={{
@@ -82,7 +96,7 @@ const ios26Shots = [1, 2, 3].map((n) => ({
     }}
     next={{
       href: "/install/altstore-pal/step4-imonos.html",
-      label: "次へ：iMons追加",
+      label: "次へ：iMons を追加",
     }}
   />
 </InstallLayout>

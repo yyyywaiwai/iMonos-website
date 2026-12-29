@@ -10,20 +10,28 @@ const { shots, eager = false } = Astro.props;
 
 <div
   class:list={[
-    "mt-10 grid gap-4",
-    shots.length > 1 ? "grid-cols-2 sm:grid-cols-3" : "max-w-xs",
+    "grid items-start gap-3 sm:gap-4",
+    shots.length === 1
+      ? "mx-auto w-full max-w-64 grid-cols-1"
+      : "grid-flow-col auto-cols-[60%] max-sm:-m-1 max-sm:snap-x max-sm:overflow-x-auto max-sm:p-1 max-sm:scroll-p-1 sm:auto-cols-fr",
   ]}
 >
   {
     shots.map(({ src, alt, width, height }) => (
-      <img
-        {src}
-        {alt}
-        {width}
-        {height}
-        loading={eager ? "eager" : "lazy"}
-        class="w-full rounded-xl bg-card ring-1 ring-foreground/10"
-      />
+      <a
+        href={src}
+        class="relative cursor-zoom-in snap-start rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        <img
+          {src}
+          {alt}
+          {width}
+          {height}
+          loading={eager ? "eager" : "lazy"}
+          class="w-full rounded-xl bg-card ring-1 ring-border"
+        />
+        <span class="sr-only">を拡大表示</span>
+      </a>
     ))
   }
 </div>

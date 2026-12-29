@@ -2,3 +2,4 @@
 # route must land there, not back on /story.html, or the two bounce forever.
 /story/index.html /story 301
 /story/ /story 301
+/docs /docs/custom-sources 301

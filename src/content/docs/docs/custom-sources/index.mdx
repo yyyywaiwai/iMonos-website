@@ -1,0 +1,48 @@
+---
+title: カスタムコンテンツソース
+description: iMons に動画サイトを追加する方法。Builder で作品を選んで作る手順と、HTML や JSON から一覧を作る定義ファイルの書き方を紹介します。
+sidebar:
+  label: はじめに
+---
+
+import { LinkCard } from '@astrojs/starlight/components';
+
+iMons のホームに、いつも見ているサイトの動画を並べられます。カスタムコンテンツソースの定義には、どのページを開き、どこから作品名や動画のリンクを読み取るかを書きます。
+
+定義ファイル（`.imonossource` または `.json`）を受け取ったら、[iMons に取り込む手順](/docs/custom-sources/import)から始めてください。
+
+Linkex や Gofile の[共有リンクから動画をダウンロードする](/docs/custom-sources/shared-folders)だけなら、ソースの登録は不要です。「保存」タブにリンクを貼り付けてください。
+
+## 作り方を選ぶ
+
+<LinkCard
+  title="ブラウザで作品を選んで作る"
+  description="サイトを開いて、一覧に並ぶ動画を 1 件選びます。Builder で別の作品や次のページも試せます。"
+  href="/docs/custom-sources/builder"
+/>
+<LinkCard
+  title="iMons のフォームに入力する"
+  description="一覧の URL と、作品ごとの ID や詳細リンクの場所が分かる場合は、iMons だけでホームを作れます。"
+  href="/docs/custom-sources/form"
+/>
+<LinkCard
+  title="JSON で定義を書く"
+  description="保存した HTML から 2 件の動画を取り出す例です。サイトに接続せずに、入力と結果を比べられます。"
+  href="/docs/custom-sources/quickstart"
+/>
+
+## 一覧から再生までの流れ
+
+たとえば、海や山の映像を集めたサイトで「朝の海」という動画を開くとします。
+
+1. `request` に書いた URL から一覧を取得します。ホームなら新着、検索ならキーワードに合う作品が並びます。
+2. `parser` で作品ごとに繰り返し現れる部分を選び、1 件ずつ読み取ります。「朝の海」の ID は `101`、画像は `/images/101.jpg` です。
+3. 一覧に動画そのものへのリンクがあれば、`directVideoURL` に入れます。リンク先が作品の紹介ページなら、[そのページから動画の URL を探します](/docs/custom-sources/playback)。
+
+ホームの一覧ができたら、[検索とページ送りを加えた例](/docs/custom-sources/feed)で、検索語や次のページの指定が URL にどう入るかを確認できます。
+
+## 定義の形式と対応バージョン
+
+このガイドでは定義形式 v2、エンジン 11 の仕様を説明します。`schemaVersion` は `2` のままです。`minEngineVersion` には、[使いたい機能に必要なエンジンの最低バージョン](/docs/custom-sources/definition#必要なエンジンを決める)を指定します。
+
+「設定」に「カスタムコンテンツソース」が見当たらないときは、使っている iMons がこの機能に対応しているか確認してください。

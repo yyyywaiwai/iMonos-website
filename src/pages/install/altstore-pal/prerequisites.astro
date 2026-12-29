@@ -1,52 +1,52 @@
 ---
-import { Check, Clock, MapPin, Smartphone } from "lucide-react";
+import { MapPin, Smartphone, UserRound } from "lucide-react";
 import InstallLayout from "@/layouts/InstallLayout.astro";
 import InstallNav from "@/components/InstallNav.astro";
 
 const requirements = [
   {
     Icon: Smartphone,
-    title: "iOS 26.2以上のiPhone",
-    body: "iPadはサポートされていません",
+    title: "iOS 26.2 以降の iPhone",
+    body: "日本では iPad に AltStore PAL をインストールできません。",
   },
   {
-    Icon: Clock,
-    title: "日本のApple IDを使用",
-    body: "Apple IDの国/地域設定が日本である必要があります",
+    Icon: UserRound,
+    title: "Apple Account の国または地域",
+    body: "お使いの Apple Account で「日本」を選んでいることを確認してください。",
   },
   {
     Icon: MapPin,
-    title: "日本に居住",
-    body: "日本国内からのアクセスが必要です",
+    title: "利用する場所",
+    body: "インストールするときに日本国内にいる必要があります。",
   },
 ];
 ---
 
 <InstallLayout
-  title="前提条件 - AltStore PAL インストール | iMons"
-  description="iMonsをAltStore PALでインストールするための前提条件"
+  title="日本で AltStore PAL を使う条件 | iMons"
+  description="日本で AltStore PAL から iMons をインストールするときに必要な iPhone と Apple Account の条件です。"
   canonicalPath="/install/altstore-pal/prerequisites.html"
   step={1}
-  kicker="Step 1 of 4"
-  heading="前提条件"
-  subtitle="AltStore PALでiMonsをインストールするには、以下の条件を満たしている必要があります。"
+  heading={["日本で AltStore PAL を", "使う条件"]}
+  subtitle="インストールを始める前に、iPhone のバージョンと Apple Account の設定、現在地を確認してください。"
 >
-  <ul
-    class="mt-10 divide-y divide-border overflow-hidden rounded-xl ring-1 ring-foreground/10"
-  >
+  <ul role="list" class="mt-8 divide-y divide-border border-t border-border">
     {
       requirements.map(({ Icon, title, body }) => (
-        <li class="flex items-center gap-4 p-6">
-          <Icon className="size-5 shrink-0 text-muted-foreground" />
+        <li class="flex gap-4 py-5 last:pb-0">
+          <Icon aria-hidden="true" className="mt-1 size-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
           <div class="min-w-0 flex-1">
-            <h3 class="font-medium tracking-tight">{title}</h3>
-            <p class="mt-1 text-sm text-muted-foreground">{body}</p>
+            <h2 class="font-medium">{title}</h2>
+            <p class="mt-1 text-sm leading-7 text-muted-foreground">{body}</p>
           </div>
-          <Check className="size-4 shrink-0 text-muted-foreground" />
         </li>
       ))
     }
   </ul>
+
+  <p class="mt-6 text-sm leading-7 text-muted-foreground">
+    日本以外で利用する場合は、<a class="text-foreground underline underline-offset-4" href="https://support.apple.com/ja-jp/118110">Apple の地域別の利用条件</a>をご覧ください。AltStore PAL を使えないときは<a class="text-foreground underline underline-offset-4" href="/#download">IPA ファイル</a>からもインストールできます。
+  </p>
 
   <InstallNav
     next={{

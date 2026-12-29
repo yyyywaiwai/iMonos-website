@@ -1,10 +1,5 @@
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { Badge } from "@/components/ui/badge";
+import { ChevronDown } from "lucide-react";
+import { Accordion } from "radix-ui";
 
 export interface FaqItem {
   tag: string;
@@ -17,29 +12,32 @@ export interface FaqItem {
    `.astro` file as its own root, so Radix's context would not reach the items. */
 export function FaqAccordion({ items }: { items: FaqItem[] }) {
   return (
-    <Accordion
-      type="single"
-      collapsible
-      className="mt-10 divide-y divide-border overflow-hidden rounded-xl ring-1 ring-foreground/10"
-    >
+    <Accordion.Root type="single" collapsible className="mt-8 border-t border-border divide-y divide-border">
       {items.map(({ tag, question, answer }, i) => (
-        <AccordionItem key={i} value={`item-${i}`} className="border-b-0 px-6">
-          <AccordionTrigger className="gap-4 py-5 text-left hover:no-underline">
-            <span className="flex min-w-0 flex-col items-start gap-2">
-              <Badge variant="secondary" className="font-normal">
-                {tag}
-              </Badge>
-              <span className="font-medium tracking-tight">{question}</span>
-            </span>
-          </AccordionTrigger>
-          <AccordionContent>
+        <Accordion.Item key={i} value={`item-${i}`}>
+          <Accordion.Header asChild>
+            <h2>
+              <Accordion.Trigger className="group flex w-full cursor-pointer items-center justify-between gap-4 py-5 text-left transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                <span className="min-w-0">
+                  <span className="mb-1 block text-sm text-muted-foreground">{tag}</span>
+                  <span className="leading-7 font-medium text-pretty">{question}</span>
+                </span>
+                <ChevronDown
+                  aria-hidden="true"
+                  className="size-4 shrink-0 transition-transform group-aria-expanded:rotate-180"
+                  strokeWidth={1.5}
+                />
+              </Accordion.Trigger>
+            </h2>
+          </Accordion.Header>
+          <Accordion.Content>
             <div
-              className="pb-2 text-sm leading-7 text-muted-foreground [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-4 [&_li]:my-1 [&_p]:mt-3 [&_p:first-child]:mt-0 [&_strong]:font-medium [&_strong]:text-foreground [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-5"
+              className="pb-6 text-sm leading-7 wrap-anywhere text-muted-foreground [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-primary [&_li]:my-1 [&_p]:mt-3 [&_p:first-child]:mt-0 [&_strong]:font-medium [&_strong]:text-foreground [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-5"
               dangerouslySetInnerHTML={{ __html: answer }}
             />
-          </AccordionContent>
-        </AccordionItem>
+          </Accordion.Content>
+        </Accordion.Item>
       ))}
-    </Accordion>
+    </Accordion.Root>
   );
 }

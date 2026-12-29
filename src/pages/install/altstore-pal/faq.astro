@@ -5,61 +5,56 @@ import { FaqAccordion, type FaqItem } from "@/components/FaqAccordion";
 
 const items: FaqItem[] = [
   {
-    tag: "年齢制限・インストールエラー",
-    question: "年齢制限に関わるエラーでインストールや起動ができません",
+    tag: "年齢制限",
+    question: "年齢制限のエラーが出て、iMons をインストールできない、または開けない",
     answer: `
-      <p>以下のような症状が該当します：</p>
+      <p>次のいずれかに当てはまる場合は、スクリーンタイムの年齢制限指定を確認してください。</p>
       <ul>
-        <li>「install iMons」を押しても何も起きない</li>
-        <li>「このデバイスに設定されているコンテンツ制限により…」と出る</li>
-        <li>起動時に「iMonsは年齢制限指定を超えています」と出る</li>
-        <li>「The request install has a rating that exceeds this device's restrictions」と出る</li>
-        <li>アイコンがグレーアウトして起動できない</li>
+        <li>「install iMons」を押しても反応がない</li>
+        <li>「このデバイスに設定されているコンテンツ制限により…」と表示される</li>
+        <li>起動時に「iMonsは年齢制限指定を超えています」と表示される</li>
+        <li>「The request install has a rating that exceeds this device's restrictions」と表示される</li>
+        <li>アイコンがグレーになり、アプリを開けない</li>
       </ul>
-      <p><strong>【対処法】</strong><br>
-        1. <strong>設定アプリ ＞ スクリーンタイム ＞ コンテンツとプライバシーの制限</strong> に進む<br>
-        2. <strong>「App Store、メディア、Web、およびゲーム」</strong> をタップ<br>
-        3. アプリを一度 <strong>「18+」</strong> に設定してから、再度 <strong>「Unrated」</strong> に戻してください。<br>
-        ※iOS 27の場合は <strong>スクリーンタイム ＞ アプリとウェブサイト ＞ 制限 ＞ 年齢制限指定</strong> で、一度「18+」にしてから「審査適応区分外」に戻してください。詳しい画面は<a href="/install/altstore-pal/step3-screentime.html">設定変更の手順</a>で確認できます。</p>
-      <p><strong>Tips</strong>：使わないときは<strong>「コンテンツとプライバシーの制限」自体をオフ</strong>にしておき、アプリを起動する直前に<strong>オン</strong>にすることで、制限の切り替えがすぐに反映されない問題を回避できる場合があります。</p>
+      <p>ご自身で管理している iPhone で「設定」から「スクリーンタイム」を開き、<a href="/install/altstore-pal/step3-screentime.html">iOS のバージョン別の手順</a>に沿って確認します。</p>
+      <p>すでに設定していても反映されない場合は、一度「18+」を選び、iOS 27 なら「審査適応区分外」、iOS 26 なら「Unrated」を選び直してください。この変更はほかのアプリにも適用されます。</p>
     `,
   },
   {
-    tag: "リポジトリ追加",
-    question: "ソースを追加しようとすると「App transport error」が出る",
+    tag: "配布元の追加",
+    question: "「App transport error」と表示される",
     answer:
-      "<p>URLが <strong>https://</strong> で始まっているか確認してください。コピー時に末尾にスペースが含まれていないかもチェックしてください。</p>",
+      '<p>URL が <strong>https://</strong> で始まり、前後に空白が入っていないか確認してください。<a href="/install/altstore-pal/step4-imonos.html">配布元を追加する画面</a>の「URL をコピー」を使うと、アドレス全体をコピーできます。</p>',
   },
   {
-    tag: "環境条件",
-    question: "AltStore PAL 自体がインストールできません",
+    tag: "利用条件",
+    question: "AltStore PAL をインストールできない",
     answer: `
-      <p>以下の条件をすべて満たしている必要があります：</p>
+      <p>日本では次の条件を確認してください。</p>
       <ul>
-        <li><strong>iOS 26.2以上</strong>をインストールしている</li>
-        <li><strong>日本国内からアクセス</strong>している</li>
-        <li><strong>日本のApple ID</strong>を使用している</li>
-        <li><strong>Safari経由</strong>でアクセスしている（Chrome等は不可）</li>
+        <li>iOS 26.2 以降の iPhone を使っている</li>
+        <li>日本国内からアクセスしている</li>
+        <li>Apple Account の国または地域が日本になっている</li>
+        <li>ダウンロードページを Safari で開いている</li>
       </ul>
-      <p>※iOS 26.1以下の方は AltStore PAL を利用できません。パソコンを使用した「サイドロード」でのインストールを検討してください。</p>
+      <p>条件を満たしている場合は、<a href="/install/altstore-pal/step2-install.html">インストールの許可手順</a>をご覧ください。AltStore PAL を使えない場合は、<a href="/#download">IPA ファイル</a>をパソコンで署名して iMons をインストールできます。</p>
     `,
   },
   {
-    tag: "ダウンロードエラー",
+    tag: "ダウンロード",
     question: "「アプリは利用できません」と表示される",
     answer:
-      "<p>アプリを配布しているサーバーが一時的に過負荷になっている可能性があります。<strong>数分待ってから</strong>再試行してください。</p>",
+      "<p>配布サーバーが一時的に混み合っている可能性があります。数分待ってから、もう一度ダウンロードしてください。</p>",
   },
 ];
 ---
 
 <InstallLayout
-  title="よくある質問 (FAQ) - AltStore PAL インストール | iMons"
-  description="iMonsをAltStore PALでインストール・利用する際のよくある質問とトラブルシューティング"
+  title="AltStore PAL のよくある質問 | iMons"
+  description="AltStore PAL で配布元を追加できないときや、iMons のインストール時・起動時にエラーが出たときの対処法です。"
   canonicalPath="/install/altstore-pal/faq.html"
-  kicker="Help & Troubleshooting"
-  heading="よくある質問"
-  subtitle="インストールや起動で困ったときに、まず確認してほしい項目をまとめました。"
+  heading={["よくある質問"]}
+  subtitle="画面に表示されたメッセージや、お困りの状況に近い項目を開いてください。"
 >
   <FaqAccordion {items} client:visible />
 

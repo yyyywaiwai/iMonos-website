@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Sample Clips</title>
+</head>
+<body>
+<article class="clip" data-id="101">
+  <img src="/images/101.jpg" alt="">
+  <a href="/media/101.mp4">朝の海</a>
+</article>
+<article class="clip" data-id="102">
+  <img src="/images/102.jpg" alt="">
+  <a href="/media/102.mp4">夕暮れの山</a>
+</article>
+</body>
+</html>

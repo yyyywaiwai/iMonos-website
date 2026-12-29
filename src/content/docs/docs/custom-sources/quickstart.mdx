@@ -1,0 +1,72 @@
+---
+title: HTML から動画の一覧を作る
+description: 2 件の作品が並ぶ HTML を使って、iMons の定義ファイルに URL、CSS セレクター、作品 ID、動画リンクを書き、オフラインで確かめます。
+sidebar:
+  label: HTML から一覧を作る
+---
+
+import { Code } from '@astrojs/starlight/components';
+import definition from '/public/examples/custom-sources/clips.imonossource?raw';
+import response from '/public/examples/custom-sources/clips.txt?raw';
+
+「朝の海」と「夕暮れの山」を iMons のホームに並べる定義を書いてみましょう。今回は一覧のリンクが直接 MP4 を指すので、詳細ページを開く必要はありません。
+
+次の 2 つのファイルを同じフォルダに保存して、Builder の「ローカル」で試します。`clips.example` は架空のサイトです。「ライブ」や iMons の接続テストでアクセスしても一覧は取得できません。
+
+- <a href="/examples/custom-sources/clips.imonossource" download="clips.imonossource">定義ファイルを保存する（clips.imonossource）</a>
+- <a href="/examples/custom-sources/clips.txt" download="clips.html">一覧の HTML を保存する（clips.html）</a>
+
+## 1. 作品 1 件の範囲を決める
+
+一覧ページの HTML では、作品ごとに `<article class="clip">` が繰り返されています。両方に共通する `article.clip` を指定すると、2 件をまとめて選べます。
+
+<Code code={response} lang="html" title="clips.html" />
+
+作品の ID は `article` 自身の `data-id`、画像と動画のリンクはその内側の `img` と `a` にあります。`101` や `102` のように作品ごとに変わる値は、選ぶ条件に含めません。
+
+## 2. 読み取り方を JSON に書く
+
+`.imonossource` ファイルの中身は 1 ソース分の JSON です。次のコードをそのまま UTF-8 で保存しても、上の定義ファイルと同じものを作れます。
+
+<Code code={definition} lang="json" title="clips.imonossource" />
+
+`home.request.url` の `{{homepage}}` に `https://clips.example` が入るので、取得先は `https://clips.example/videos` です。取得方法を省くと GET、応答の形式を省くと HTML になります。
+
+`parser.items` で選んだ各作品から、`fields` の指定に従って値を読み取ります。1 件目では次のようになります。
+
+| 項目 | どこから読むか | 読み取った値 |
+| --- | --- | --- |
+| `id` | `article` 自身の `data-id` 属性 | `101` |
+| `altText` | `a[href]` の文字 | 朝の海 |
+| `thumbnailURL` | `img` の `src` 属性 | `/images/101.jpg` |
+| `directVideoURL` | `a[href]` の `href` 属性 | `/media/101.mp4` |
+
+`selector` を省いた場合の読み取り先は、今選んでいる要素自身です。`attr` を省くと要素の文字を読みます。この例では同じリンクから、`altText` には「朝の海」、`directVideoURL` には `href` の値を取り出しています。
+
+## 3. Builder で 2 件の結果を確かめる
+
+1. Builder の「プロジェクト」で「ファイルを読み込む」を押し、`clips.imonossource` を選びます。
+2. 「プレビュー」で「ローカル」を選びます。メソッドは `GET`、「取得先の HTTPS URL」は `https://clips.example/videos` にします。
+3. 「レスポンスを選択」で `clips.html` を指定し、「実行」を押します。ファイルが `clips.txt` として保存された場合は、先に拡張子を `.html` に変えます。
+4. 「朝の海」と「夕暮れの山」の 2 件が並んだら、先頭の作品で「再生先を調べる」を押します。
+
+先頭の動画 URL は `https://clips.example/media/101.mp4` です。`/media/101.mp4` のような相対 URL は取得したページを基準に補います。この例で確認できるのは URL までです。サンプルに画像や動画のファイルは含まれません。
+
+## コマンドで確認する場合
+
+`monos-source-cli` が使える場合は、保存した 2 ファイルのあるフォルダで次のコマンドを実行します。`validate` は定義を検査し、`test` は指定した HTML をサイトの応答として読みます。
+
+```sh
+monos-source-cli validate clips.imonossource --origin custom --lang ja
+monos-source-cli test clips.imonossource \
+  --fixture-request GET https://clips.example/videos clips.html \
+  --resolve-first
+```
+
+`page.rawItemCount` は選んだ候補の数、`page.itemCount` は一覧に残った作品の数です。どちらも `2` なら、2 件とも読み取れています。`page.next` は `null`、先頭の作品 ID は `custom.sample_clips-101` です。`resolvedVideo.url` には上の MP4 の URL が入ります。
+
+## 自分のサイトに合わせる
+
+まず定義の先頭の `id` をほかのソースと重ならない値に変え、`name` と `homepage`、一覧のパスを書き換えます。次に実際の HTML に合わせて `items` と `fields` を直します。作品の順番が変わっても同じ動画を識別できるように、項目の `id` には作品固有の値を使ってください。
+
+リンク先が `/watch/101` のような紹介ページなら、その URL を `detailURL` に入れて、[再生方法](/docs/custom-sources/playback)を決めます。`directVideoURL` は動画ファイルや再生リストへのリンクに使います。画像や動画が別のホストにあるときは、[接続先の追加](/docs/custom-sources/requests)も必要です。

@@ -1,6 +1,6 @@
 # iMons website
 
-Astro + React + Tailwind CSS v4 + [shadcn/ui](https://ui.shadcn.com), deployed to
+Astro + [Starlight](https://starlight.astro.build/) + React + Tailwind CSS v4 + [shadcn/ui](https://ui.shadcn.com), deployed to
 Cloudflare Pages.
 
 ## 開発
@@ -27,20 +27,34 @@ npm run check    # 型チェック
 ```
 src/
   pages/            ルーティング（ファイル名がそのまま URL になる）
+  content/docs/docs/custom-sources/   カスタムコンテンツソースのガイド（Markdown・MDX）
+  content/i18n/     ガイドの検索などに使う日本語の文言
   layouts/          BaseLayout（<head>・meta）と InstallLayout
   components/ui/    shadcn/ui コンポーネント
   components/       サイト固有のコンポーネント
-  scripts/          クライアント側の挙動（スクロール演出・Story の読書進捗）
-  styles/global.css デザイントークンと長文用タイポグラフィ
+  scripts/          メニュー、現在位置の表示、Story の読書進捗
+  styles/           共通の配色とフォント（brand.css）、サイト用とガイド用のスタイル
 public/             そのまま配信される静的ファイル（画像・_headers・_redirects）
+```
+
+### カスタムコンテンツソースのガイド
+
+`/docs/custom-sources` が入口です。ページの順番は `astro.config.mjs` の `sidebar` で指定します。ガイド内の検索は `npm run build` の後に `npm run preview` で確認してください。
+
+定義と応答の例は `public/examples/custom-sources/` にあります。MDX はダウンロード用のファイルを `?raw` で読み込むので、例を直すとコード欄にも反映されます。サンプルの HTML はページとして配信しないよう `clips.txt` として置き、保存時に `clips.html` という名前を付けます。
+
+`monos-source-cli` を使える環境では、次のコマンドで定義の検査と、保存済みの応答を使った一覧・ページ送り・再生先の確認ができます。外部サイトには接続しません。
+
+```bash
+npm run check:examples
+# CLI にパスが通っていない場合
+MONOS_SOURCE_CLI=/path/to/monos-source-cli npm run check:examples
 ```
 
 ### URL について
 
 `astro.config.mjs` で `build.format: "file"` を指定し、移行前の `.html`
-付き URL をそのまま維持しています。Story ページだけは
-`/story/index.html` は Cloudflare Pages の pretty URL（`/story`）へ
-301 しています。
+付き URL を維持しています。Cloudflare Pages では `/story/index.html` と `/story/` を `/story` に、`/docs` を `/docs/custom-sources` に転送します。
 
 ### コンポーネントの追加
 

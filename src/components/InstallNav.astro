@@ -12,17 +12,17 @@ interface Props {
 
 const { prev, next, extra = [] } = Astro.props;
 
-const base = "h-10 gap-2 px-5 text-sm";
+const base = "h-auto min-h-11 gap-2 px-4 py-2 text-center whitespace-normal transition-colors";
 ---
 
 <nav
-  class="mt-14 flex flex-wrap items-center gap-3 border-t border-border pt-8"
+  class="mt-10 flex flex-col gap-2 border-t border-border pt-6 sm:flex-row sm:flex-wrap sm:items-center"
   aria-label="手順の移動"
 >
   {
     prev && (
       <a href={prev.href} class={cn(buttonVariants({ variant: "outline" }), base)}>
-        <ArrowLeft className="size-4" />
+        <ArrowLeft aria-hidden="true" className="size-4" strokeWidth={1.5} />
         {prev.label}
       </a>
     )
@@ -38,7 +38,7 @@ const base = "h-10 gap-2 px-5 text-sm";
     next && (
       <a href={next.href} class={cn(buttonVariants(), base, "sm:ml-auto")}>
         {next.label}
-        <ArrowRight className="size-4" />
+        <ArrowRight aria-hidden="true" className="size-4" strokeWidth={1.5} />
       </a>
     )
   }

@@ -11,55 +11,49 @@ const sourceUrl = "https://eichi.yyyywaiwai.com/source.json";
 
 const instructions = [
   {
-    title: "ソース追加が自動で開かない場合",
-    body: "AltStore PALの「ソース」タブ画面の左上にある「＋」ボタンをタップします。",
+    title: "「ソースを追加」が開かない場合",
+    body: "「URL をコピー」を押します。AltStore PAL の「ソース」タブを開き、左上の「＋」をタップします。",
   },
   {
-    title: "URLを入力して追加",
-    body: "コピーしたソースURLを貼り付け、「追加」をタップします。「yyyywaiwai's PAL Source - R18」が表示されれば成功です。",
+    title: "配布元を確認して追加する",
+    body: "入力欄が空なら、コピーした URL を貼り付けます。「yyyywaiwai's PAL Source - R18」の右にある「＋」をタップして、追加を確定します。",
   },
   {
-    title: "iMonsのインストール",
-    body: "追加したソースの中に表示されている「iMons」の「無料」ボタンをタップ。最終確認で「インストール」を選択すると完了です！",
+    title: "iMons をインストールする",
+    body: "追加したソースで iMons の右にある「無料」をタップし、確認画面で「インストール」を選びます。画面例ではアプリ名が「iMonos」と表示されています。",
   },
 ];
 
 const shots = [
-  { src: "/res/altpal-2.jpg", alt: "リポジトリ追加 1" },
-  { src: "/res/altpal-3.jpg", alt: "リポジトリ追加 2" },
-  { src: "/res/altpal-4.jpg", alt: "インストール画面" },
+  { src: "/res/altpal-2.jpg", alt: "「ソース」画面の左上にある「＋」ボタン" },
+  { src: "/res/altpal-3.jpg", alt: "URL を入力したときに表示される配布元と追加ボタン" },
+  { src: "/res/altpal-4.jpg", alt: "「注目のアプリ」で iMonos の右にある「無料」ボタン" },
 ].map((s) => ({ ...s, width: 750, height: 1334 }));
 ---
 
 <InstallLayout
-  title="iMonsを追加してインストール - AltStore PAL インストール | iMons"
-  description="AltStore PALにiMonsのソースを追加して、アプリをインストールする手順"
+  title="AltStore PAL から iMons をインストールする | iMons"
+  description="AltStore PAL に iMons の配布元を追加し、アプリをインストールする手順です。"
   canonicalPath="/install/altstore-pal/step4-imonos.html"
   step={4}
-  kicker="Step 4 of 4"
-  heading="iMonsを追加してインストール"
-  subtitle="最後に、AltStore PALにiMons専用のソースを追加してインストールを完了します。"
+  heading={["iMons を", "インストール"]}
+  subtitle="AltStore PAL に iMons の配布元を追加します。ここでの「ソース」はアプリの配布元を指し、動画を探すためのコンテンツソースとは別です。"
 >
-  <section class="mt-10 rounded-xl bg-card p-6 ring-1 ring-foreground/10">
-    <h2 class="font-medium tracking-tight">iMons R18ソースを追加</h2>
+  <section class="my-8 border-y border-border py-6">
+    <h2 class="text-lg font-medium">配布元の追加（R18）</h2>
     <p class="mt-2 text-sm leading-7 text-muted-foreground">
-      以下のボタンをタップすると、AltStore
-      PALが自動的に開き、ソース追加画面が表示されます。
+      「AltStore PAL に追加」をタップすると、配布元を登録する画面が開きます。開かない場合は URL をコピーして、手動で登録してください。
     </p>
 
-    <p
-      class="mt-5 overflow-x-auto rounded-lg bg-muted px-4 py-3 font-mono text-xs whitespace-nowrap text-foreground"
-    >
-      {sourceUrl}
-    </p>
+    <code class="mt-4 block rounded-lg bg-card px-3 py-3 font-sans text-sm leading-6 wrap-anywhere select-all">{sourceUrl}</code>
 
-    <div class="mt-5 flex flex-wrap items-center gap-3">
+    <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
       <a
         href={`altstore-pal://source?url=${sourceUrl}`}
-        class={cn(buttonVariants(), "h-10 gap-2 px-5 text-sm")}
+        class={cn(buttonVariants(), "h-auto min-h-11 gap-2 px-5 py-2 whitespace-normal transition-colors")}
       >
-        <ExternalLink className="size-4" />
-        AltStore PALに追加
+        <ExternalLink aria-hidden="true" className="size-4" strokeWidth={1.5} />
+        AltStore PAL に追加
       </a>
 
       {/* Rendered statically: the shadcn Button needs no React at runtime, so
@@ -70,31 +64,39 @@ const shots = [
         id="copy-source"
         data-url={sourceUrl}
         data-copied="false"
-        className="group h-10 gap-2 px-5 text-sm"
+        className="group h-auto min-h-11 gap-2 px-5 py-2 whitespace-normal transition-colors"
       >
-        <Copy className="size-4 group-data-[copied=true]:hidden" />
-        <Check className="hidden size-4 group-data-[copied=true]:block" />
-        <span class="group-data-[copied=true]:hidden">URLをコピー</span>
+        <Copy aria-hidden="true" className="size-4 group-data-[copied=true]:hidden" strokeWidth={1.5} />
+        <Check aria-hidden="true" className="hidden size-4 group-data-[copied=true]:block" strokeWidth={1.5} />
+        <span class="group-data-[copied=true]:hidden">URL をコピー</span>
         <span class="hidden group-data-[copied=true]:inline">コピー完了</span>
       </Button>
     </div>
 
-    <p id="copy-status" aria-live="polite" class="mt-3 text-sm text-muted-foreground"></p>
+    <p id="copy-status" role="status" class="mt-3 text-sm text-muted-foreground empty:mt-0"></p>
   </section>
 
   <script>
     const button = document.querySelector<HTMLButtonElement>("#copy-source");
     const status = document.querySelector<HTMLElement>("#copy-status");
+    let reset: number;
 
     button?.addEventListener("click", async () => {
+      window.clearTimeout(reset);
+      button.dataset.copied = "false";
+      if (status) status.textContent = "";
       try {
         await navigator.clipboard.writeText(button.dataset.url!);
         button.dataset.copied = "true";
-        setTimeout(() => (button.dataset.copied = "false"), 2000);
+        if (status) {
+          status.classList.add("sr-only");
+          status.textContent = "URL をコピーしました。";
+        }
+        reset = window.setTimeout(() => (button.dataset.copied = "false"), 2000);
       } catch {
         if (status) {
-          status.textContent =
-            "コピーできなかったので、URLを長押しして手動でコピーしてください。";
+          status.classList.remove("sr-only");
+          status.textContent = "URL を長押ししてコピーしてください。";
         }
       }
     });
@@ -102,7 +104,9 @@ const shots = [
 
   <ScreenshotGrid {shots} />
 
-  <InstructionList items={instructions} />
+  <div class="mt-8">
+    <InstructionList items={instructions} />
+  </div>
 
   <InstallNav
     prev={{

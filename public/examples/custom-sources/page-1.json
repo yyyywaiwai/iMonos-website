@@ -1,0 +1,7 @@
+{
+  "videos": [
+    { "id": "101", "title": "朝の海", "image": "/images/101.jpg", "video": "/media/101.mp4" },
+    { "id": "102", "title": "夕暮れの山", "image": "/images/102.jpg", "video": "/media/102.mp4" }
+  ],
+  "nextCursor": "after-102"
+}

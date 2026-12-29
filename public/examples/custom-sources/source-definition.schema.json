@@ -1,0 +1,1178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "iMonos SourceDefinition v2",
+  "description": "Structural authoring validation for catalog and custom sources. Use the expanded source for strict validation. The template form defers sections containing fragment references to the engine. Use monos-source-cli validate --origin custom or --origin catalog for engine compatibility, security, URL and rule validation.",
+  "type": "object",
+  "required": ["schemaVersion", "id", "name", "homepage"],
+  "properties": {
+    "schemaVersion": {"const": 2},
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{1,31}$"},
+    "minEngineVersion": {
+      "type": ["integer", "null"],
+      "description": "Minimum runtime feature level. The objectPresent() JSON-query stage requires 4 or later, JSON record-list optionalBoolean requires 7 or later, url, stringArray or nullOrMissing require 8 or later, optionalStringArray requires 9 or later, custom playback requires 10, and fragments, response predicates, urlQueryItem, jsonQuery, closedAnchorIndex, requireExactPageSize, conditional hydration and custom shared folders require 11. The engine validates query syntax and the feature gate; this schema does not parse query strings or infer stages from quoted keys and regex literals."
+    },
+    "fragments": {
+      "type": "object",
+      "maxProperties": 128,
+      "propertyNames": {"$ref": "#/$defs/fragmentName"},
+      "description": "Local JSON values. Use {\"$ref\":\"name\"} below the root. Object siblings replace whole keys, not nested members."
+    }
+  },
+  "if": {"required": ["fragments"]},
+  "then": {
+    "description": "Before expansion, validate reference syntax and all independent sections. Use the engine for resolution, cycles, budgets and validation after merging.",
+    "required": ["minEngineVersion"],
+    "$ref": "#/$defs/referenceSyntax",
+    "additionalProperties": false,
+    "properties": {
+      "schemaVersion": true,
+      "id": true,
+      "fragments": true,
+      "minEngineVersion": {"type": "integer", "minimum": 11},
+      "name": {"anyOf": [{"$ref": "#/else/properties/name"}, {"$ref": "#/$defs/scalarReference"}]},
+      "homepage": {"anyOf": [{"$ref": "#/else/properties/homepage"}, {"$ref": "#/$defs/scalarReference"}]},
+      "localizedNames": {"anyOf": [{"$ref": "#/else/properties/localizedNames"}, {"$ref": "#/$defs/containsReference"}]},
+      "presentation": {"anyOf": [{"$ref": "#/else/properties/presentation"}, {"$ref": "#/$defs/scalarReference"}]},
+      "folderDriver": {"anyOf": [{"$ref": "#/else/properties/folderDriver"}, {"$ref": "#/$defs/scalarReference"}]},
+      "userAgent": {"anyOf": [{"$ref": "#/else/properties/userAgent"}, {"$ref": "#/$defs/scalarReference"}]},
+      "defaultHeaders": {"anyOf": [{"$ref": "#/else/properties/defaultHeaders"}, {"$ref": "#/$defs/containsReference"}]},
+      "defaultCookiePolicy": {"anyOf": [{"$ref": "#/else/properties/defaultCookiePolicy"}, {"$ref": "#/$defs/scalarReference"}]},
+      "attachCookiesToMedia": {"anyOf": [{"$ref": "#/else/properties/attachCookiesToMedia"}, {"$ref": "#/$defs/scalarReference"}]},
+      "allowedHosts": {"anyOf": [{"$ref": "#/else/properties/allowedHosts"}, {"$ref": "#/$defs/containsReference"}]},
+      "cloudflare": {"anyOf": [{"$ref": "#/else/properties/cloudflare"}, {"$ref": "#/$defs/containsReference"}]},
+      "auth": {"anyOf": [{"$ref": "#/else/properties/auth"}, {"$ref": "#/$defs/containsReference"}]},
+      "availability": {"anyOf": [{"$ref": "#/else/properties/availability"}, {"$ref": "#/$defs/containsReference"}]},
+      "item": {"anyOf": [{"$ref": "#/else/properties/item"}, {"$ref": "#/$defs/containsReference"}]},
+      "home": {"anyOf": [{"$ref": "#/else/properties/home"}, {"$ref": "#/$defs/containsReference"}]},
+      "ranking": {"anyOf": [{"$ref": "#/else/properties/ranking"}, {"$ref": "#/$defs/containsReference"}]},
+      "search": {"anyOf": [{"$ref": "#/else/properties/search"}, {"$ref": "#/$defs/containsReference"}]},
+      "account": {"anyOf": [{"$ref": "#/else/properties/account"}, {"$ref": "#/$defs/containsReference"}]},
+      "urlLookup": {"anyOf": [{"$ref": "#/else/properties/urlLookup"}, {"$ref": "#/$defs/containsReference"}]},
+      "itemHydration": {"anyOf": [{"$ref": "#/else/properties/itemHydration"}, {"$ref": "#/$defs/containsReference"}]},
+      "playback": {"anyOf": [{"$ref": "#/else/properties/playback"}, {"$ref": "#/$defs/scalarReference"}]},
+      "videoResolver": {"anyOf": [{"$ref": "#/else/properties/videoResolver"}, {"$ref": "#/$defs/containsReference"}]},
+      "postURLResolver": {"anyOf": [{"$ref": "#/else/properties/postURLResolver"}, {"$ref": "#/$defs/containsReference"}]}
+    }
+  },
+  "else": {
+    "additionalProperties": false,
+    "properties": {
+      "schemaVersion": true,
+      "id": true,
+      "minEngineVersion": true,
+      "name": {"type": "string", "minLength": 1},
+      "homepage": {"type": "string", "minLength": 1},
+      "localizedNames": {"type": ["object", "null"], "additionalProperties": {"type": "string"}},
+      "presentation": {"enum": ["standard", "sharedFolder", null]},
+      "folderDriver": {"enum": ["gofile", "linkex", null]},
+      "userAgent": {"type": ["string", "null"], "minLength": 1},
+      "defaultHeaders": {"type": ["array", "null"], "items": {"$ref": "#/$defs/requestParameter"}},
+      "defaultCookiePolicy": {"enum": ["disabled", "session", "persistent", null]},
+      "attachCookiesToMedia": {"type": ["boolean", "null"]},
+      "allowedHosts": {"type": ["array", "null"], "items": {"type": "string"}},
+      "cloudflare": {"anyOf": [{"$ref": "#/$defs/cloudflare"}, {"type": "null"}]},
+      "auth": {
+        "type": ["object", "null"],
+        "additionalProperties": false,
+        "properties": {
+          "loginURL": {"type": ["string", "null"]},
+          "requiredCookies": {"type": ["array", "null"], "items": {"type": "string"}},
+          "hint": {"anyOf": [{"$ref": "#/$defs/localizedText"}, {"type": "null"}]}
+        }
+      },
+      "availability": {
+        "type": ["object", "null"],
+        "additionalProperties": false,
+        "properties": {
+          "startupProbe": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "required": ["request"],
+            "properties": {"request": {"$ref": "#/$defs/request"}}
+          }
+        }
+      },
+      "item": {
+        "type": ["object", "null"],
+        "additionalProperties": false,
+        "properties": {"hasTweetMetadata": {"type": ["boolean", "null"]}}
+      },
+      "home": {"anyOf": [{"$ref": "#/$defs/pipelineEndpoint"}, {"type": "null"}]},
+      "ranking": {
+        "type": ["object", "null"],
+        "additionalProperties": false,
+        "required": ["endpoint"],
+        "properties": {
+          "endpoint": {"$ref": "#/$defs/pipelineEndpoint"},
+          "subtitle": {"anyOf": [{"$ref": "#/$defs/localizedText"}, {"type": "null"}]},
+          "options": {"type": ["array", "null"], "items": {"$ref": "#/$defs/optionGroup"}}
+        }
+      },
+      "search": {
+        "type": ["object", "null"],
+        "additionalProperties": false,
+        "required": ["endpoint"],
+        "properties": {
+          "endpoint": {"$ref": "#/$defs/pipelineEndpoint"},
+          "subtitle": {"anyOf": [{"$ref": "#/$defs/localizedText"}, {"type": "null"}]},
+          "placeholder": {"anyOf": [{"$ref": "#/$defs/localizedText"}, {"type": "null"}]},
+          "options": {"type": ["array", "null"], "items": {"$ref": "#/$defs/optionGroup"}}
+        }
+      },
+      "account": {
+        "type": ["object", "null"],
+        "additionalProperties": false,
+        "required": ["endpoint"],
+        "properties": {
+          "endpoint": {"$ref": "#/$defs/pipelineEndpoint"},
+          "usernameTransforms": {"type": ["array", "null"], "items": {"$ref": "#/$defs/transform"}},
+          "filterByUsername": {"type": ["boolean", "null"]}
+        }
+      },
+      "urlLookup": {
+        "type": ["object", "null"],
+        "additionalProperties": false,
+        "required": ["endpoint"],
+        "properties": {
+          "endpoint": {"$ref": "#/$defs/pipelineEndpoint"},
+          "input": {"type": ["object", "null"], "additionalProperties": {"$ref": "#/$defs/fieldRule"}}
+        }
+      },
+      "itemHydration": {
+        "$ref": "#/$defs/recordListRequiresRawRequest",
+        "type": ["object", "null"],
+        "additionalProperties": false,
+        "required": ["request", "fields"],
+        "properties": {
+          "request": {"$ref": "#/$defs/request"},
+          "fields": {"type": "object", "additionalProperties": {"$ref": "#/$defs/fieldRule"}, "minProperties": 1},
+          "when": {"anyOf": [{"$ref": "#/$defs/predicate"}, {"type": "null"}]},
+          "concurrency": {"type": ["integer", "null"], "minimum": 1, "maximum": 6},
+          "response": {"anyOf": [{"$ref": "#/$defs/response"}, {"type": "null"}]},
+          "requires": {"anyOf": [{"$ref": "#/$defs/predicate"}, {"type": "null"}]}
+        }
+      },
+      "playback": {"enum": ["webPage", "sharedLink", null]},
+      "videoResolver": {"type": ["array", "null"], "items": {"$ref": "#/$defs/videoResolverStep"}, "minItems": 1, "maxItems": 8},
+      "postURLResolver": {
+        "$ref": "#/$defs/recordListRequiresRawRequest",
+        "type": ["object", "null"],
+        "additionalProperties": false,
+        "required": ["request", "result"],
+        "properties": {
+          "request": {"$ref": "#/$defs/request"},
+          "result": {"$ref": "#/$defs/fieldRule"},
+          "response": {"anyOf": [{"$ref": "#/$defs/response"}, {"type": "null"}]},
+          "when": {"anyOf": [{"$ref": "#/$defs/predicate"}, {"type": "null"}]}
+        }
+      }
+    }
+  },
+  "anyOf": [
+    {"required": ["home"], "properties": {"home": {"type": "object"}}},
+    {"required": ["ranking"], "properties": {"ranking": {"type": "object"}}},
+    {"required": ["search"], "properties": {"search": {"type": "object"}}}
+  ],
+  "allOf": [
+    {
+      "if": {"required": ["presentation"], "properties": {"presentation": {"const": "sharedFolder"}}},
+      "then": {
+        "required": ["folderDriver"],
+        "properties": {
+          "folderDriver": {"not": {"type": "null"}},
+          "playback": {"type": ["null", "object"]},
+          "videoResolver": {"$ref": "#/$defs/withoutWebViewMedia"}
+        }
+      }
+    },
+    {
+      "if": {"required": ["folderDriver"], "properties": {"folderDriver": {"type": "string"}}},
+      "then": {"required": ["presentation"], "properties": {"presentation": {"anyOf": [{"const": "sharedFolder"}, {"type": "object"}]}}}
+    },
+    {
+      "if": {"required": ["playback"], "properties": {"playback": {"const": "webPage"}}},
+      "then": {"properties": {"videoResolver": {"type": ["null", "object"]}}}
+    },
+    {
+      "if": {"required": ["playback"], "properties": {"playback": {"const": "sharedLink"}}},
+      "then": {"required": ["videoResolver"], "properties": {"videoResolver": {"$ref": "#/$defs/withoutWebViewMedia", "not": {"type": "null"}}}}
+    },
+    {
+      "if": {"not": {"required": ["minEngineVersion"], "properties": {"minEngineVersion": {"type": "integer", "minimum": 10}}}},
+      "then": {"properties": {"playback": {"type": "null"}, "videoResolver": {"$ref": "#/$defs/withoutWebViewMedia"}}}
+    },
+    {
+      "if": {"not": {"required": ["minEngineVersion"], "properties": {"minEngineVersion": {"type": "integer", "minimum": 11}}}},
+      "then": {
+        "$ref": "#/$defs/before11Expressions",
+        "properties": {
+          "home": {"$ref": "#/$defs/before11Endpoint"},
+          "ranking": {"$ref": "#/$defs/before11Section"},
+          "search": {"$ref": "#/$defs/before11Section"},
+          "account": {"$ref": "#/$defs/before11Section"},
+          "urlLookup": {"$ref": "#/$defs/before11Section"},
+          "itemHydration": {"properties": {"when": {"type": "null"}}},
+          "videoResolver": {"items": {"properties": {"requires": {"type": "null"}}}}
+        }
+      }
+    },
+    {
+      "if": {"not": {"required": ["minEngineVersion"], "properties": {"minEngineVersion": {"type": "integer", "minimum": 3}}}},
+      "then": {
+        "properties": {
+          "home": {"$ref": "#/$defs/withoutRecordListEndpoint"},
+          "ranking": {"$ref": "#/$defs/withoutRecordListSection"},
+          "search": {"$ref": "#/$defs/withoutRecordListSection"},
+          "account": {"$ref": "#/$defs/withoutRecordListSection"},
+          "urlLookup": {"$ref": "#/$defs/withoutRecordListSection"},
+          "itemHydration": {"$ref": "#/$defs/withoutRecordListResponse"},
+          "videoResolver": {"items": {"$ref": "#/$defs/withoutRecordListResponse"}},
+          "postURLResolver": {"$ref": "#/$defs/withoutRecordListResponse"}
+        }
+      }
+    },
+    {
+      "if": {"not": {"required": ["minEngineVersion"], "properties": {"minEngineVersion": {"type": "integer", "minimum": 7}}}},
+      "then": {
+        "properties": {
+          "home": {"$ref": "#/$defs/withoutOptionalBooleanRecordListEndpoint"},
+          "ranking": {"$ref": "#/$defs/withoutOptionalBooleanRecordListSection"},
+          "search": {"$ref": "#/$defs/withoutOptionalBooleanRecordListSection"},
+          "account": {"$ref": "#/$defs/withoutOptionalBooleanRecordListSection"},
+          "urlLookup": {"$ref": "#/$defs/withoutOptionalBooleanRecordListSection"},
+          "itemHydration": {"$ref": "#/$defs/withoutOptionalBooleanRecordListResponse"},
+          "videoResolver": {"items": {"$ref": "#/$defs/withoutOptionalBooleanRecordListResponse"}},
+          "postURLResolver": {"$ref": "#/$defs/withoutOptionalBooleanRecordListResponse"}}
+      }
+    },
+    {
+      "if": {"not": {"required": ["minEngineVersion"], "properties": {"minEngineVersion": {"type": "integer", "minimum": 8}}}},
+      "then": {
+        "properties": {
+          "home": {"$ref": "#/$defs/withoutStrictRecordListEndpoint"},
+          "ranking": {"$ref": "#/$defs/withoutStrictRecordListSection"},
+          "search": {"$ref": "#/$defs/withoutStrictRecordListSection"},
+          "account": {"$ref": "#/$defs/withoutStrictRecordListSection"},
+          "urlLookup": {"$ref": "#/$defs/withoutStrictRecordListSection"},
+          "itemHydration": {"$ref": "#/$defs/withoutStrictRecordListResponse"},
+          "videoResolver": {"items": {"$ref": "#/$defs/withoutStrictRecordListResponse"}},
+          "postURLResolver": {"$ref": "#/$defs/withoutStrictRecordListResponse"}}
+      }
+    },
+    {
+      "if": {"not": {"required": ["minEngineVersion"], "properties": {"minEngineVersion": {"type": "integer", "minimum": 9}}}},
+      "then": {
+        "properties": {
+          "home": {"$ref": "#/$defs/withoutOptionalStringArrayRecordListEndpoint"},
+          "ranking": {"$ref": "#/$defs/withoutOptionalStringArrayRecordListSection"},
+          "search": {"$ref": "#/$defs/withoutOptionalStringArrayRecordListSection"},
+          "account": {"$ref": "#/$defs/withoutOptionalStringArrayRecordListSection"},
+          "urlLookup": {"$ref": "#/$defs/withoutOptionalStringArrayRecordListSection"},
+          "itemHydration": {"$ref": "#/$defs/withoutOptionalStringArrayRecordListResponse"},
+          "videoResolver": {"items": {"$ref": "#/$defs/withoutOptionalStringArrayRecordListResponse"}},
+          "postURLResolver": {"$ref": "#/$defs/withoutOptionalStringArrayRecordListResponse"}}
+      }
+    }
+  ],
+  "$defs": {
+    "fragmentName": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_-]{0,63}$", "not": {"pattern": "[^A-Za-z0-9_-]"}},
+    "referenceSyntax": {
+      "properties": {"$ref": {"$ref": "#/$defs/fragmentName"}},
+      "additionalProperties": {"$ref": "#/$defs/referenceSyntax"},
+      "items": {"$ref": "#/$defs/referenceSyntax"}
+    },
+    "scalarReference": {"type": "object", "required": ["$ref"], "maxProperties": 1},
+    "containsReference": {"not": {"$ref": "#/$defs/referenceFree"}},
+    "referenceFree": {
+      "properties": {"$ref": false},
+      "additionalProperties": {"$ref": "#/$defs/referenceFree"},
+      "items": {"$ref": "#/$defs/referenceFree"}
+    },
+    "withoutWebViewMedia": {
+      "items": {"properties": {"type": {"not": {"const": "webViewMedia"}}}}
+    },
+    "withoutClosedAnchorIndex": {
+      "properties": {"closedAnchorIndex": {"type": "null"}},
+      "items": {"properties": {"closedAnchorIndex": {"type": "null"}}}
+    },
+    "before11Endpoint": {
+      "properties": {
+        "parser": {"$ref": "#/$defs/withoutClosedAnchorIndex"},
+        "pagination": {"properties": {"requireExactPageSize": {"type": "null"}}}
+      }
+    },
+    "before11Section": {"properties": {"endpoint": {"$ref": "#/$defs/before11Endpoint"}}},
+    "before11Expressions": {
+      "description": "Inspect expression slots, not arbitrary field names or literal POST JSON data.",
+      "if": {"type": "object", "required": ["type", "value"], "properties": {"type": {"const": "json"}}},
+      "else": {
+        "additionalProperties": {"$ref": "#/$defs/before11Expressions"},
+        "items": {"$ref": "#/$defs/before11Expressions"},
+        "allOf": [{
+          "properties": {
+            "when": {"$ref": "#/$defs/before11Predicate"},
+            "requires": {"$ref": "#/$defs/before11Predicate"},
+            "filter": {"$ref": "#/$defs/before11Predicate"},
+            "transforms": {"$ref": "#/$defs/before11Transforms"},
+            "usernameTransforms": {"$ref": "#/$defs/before11Transforms"}
+          }
+        }]
+      }
+    },
+    "before11Predicate": {
+      "properties": {
+        "op": {"not": {"enum": ["isTextContentType", "isXPostURL"]}},
+        "condition": {"$ref": "#/$defs/before11Predicate"},
+        "conditions": {"items": {"$ref": "#/$defs/before11Predicate"}}
+      }
+    },
+    "before11Transforms": {
+      "items": {"properties": {"type": {"not": {"enum": ["urlQueryItem", "jsonQuery"]}}}}
+    },
+    "withoutRecordListResponse": {
+      "properties": {"response": {"properties": {"jsonRecordList": {"type": "null"}}}}
+    },
+    "withoutRecordListEndpoint": {
+      "$ref": "#/$defs/withoutRecordListResponse",
+      "properties": {"prepareSteps": {"items": {"$ref": "#/$defs/withoutRecordListResponse"}}}
+    },
+    "withoutRecordListSection": {
+      "properties": {"endpoint": {"$ref": "#/$defs/withoutRecordListEndpoint"}}
+    },
+    "withoutOptionalBooleanRecordListResponse": {
+      "properties": {
+        "response": {"properties": {"jsonRecordList": {"properties": {
+          "rootFields": {"additionalProperties": {"not": {"const": "optionalBoolean"}}},
+          "itemFields": {"additionalProperties": {"not": {"const": "optionalBoolean"}}}
+        }}}}
+      }
+    },
+    "withoutOptionalBooleanRecordListEndpoint": {
+      "$ref": "#/$defs/withoutOptionalBooleanRecordListResponse",
+      "properties": {"prepareSteps": {"items": {"$ref": "#/$defs/withoutOptionalBooleanRecordListResponse"}}}
+    },
+    "withoutOptionalBooleanRecordListSection": {
+      "properties": {"endpoint": {"$ref": "#/$defs/withoutOptionalBooleanRecordListEndpoint"}}
+    },
+    "withoutStrictRecordListResponse": {
+      "properties": {
+        "response": {"properties": {"jsonRecordList": {"properties": {
+          "rootFields": {"additionalProperties": {"not": {"enum": ["url", "stringArray", "nullOrMissing"]}}},
+          "itemFields": {"additionalProperties": {"not": {"enum": ["url", "stringArray", "nullOrMissing"]}}}
+        }}}}
+      }
+    },
+    "withoutStrictRecordListEndpoint": {
+      "$ref": "#/$defs/withoutStrictRecordListResponse",
+      "properties": {"prepareSteps": {"items": {"$ref": "#/$defs/withoutStrictRecordListResponse"}}}
+    },
+    "withoutStrictRecordListSection": {
+      "properties": {"endpoint": {"$ref": "#/$defs/withoutStrictRecordListEndpoint"}}
+    },
+    "withoutOptionalStringArrayRecordListResponse": {
+      "properties": {
+        "response": {"properties": {"jsonRecordList": {"properties": {
+          "rootFields": {"additionalProperties": {"not": {"const": "optionalStringArray"}}},
+          "itemFields": {"additionalProperties": {"not": {"const": "optionalStringArray"}}}
+        }}}}
+      }
+    },
+    "withoutOptionalStringArrayRecordListEndpoint": {
+      "$ref": "#/$defs/withoutOptionalStringArrayRecordListResponse",
+      "properties": {"prepareSteps": {"items": {"$ref": "#/$defs/withoutOptionalStringArrayRecordListResponse"}}}
+    },
+    "withoutOptionalStringArrayRecordListSection": {
+      "properties": {"endpoint": {"$ref": "#/$defs/withoutOptionalStringArrayRecordListEndpoint"}}
+    },
+    "hasRecordListResponse": {
+      "type": "object",
+      "required": ["response"],
+      "properties": {
+        "response": {
+          "type": "object",
+          "required": ["jsonRecordList"],
+          "properties": {"jsonRecordList": {"type": "object"}}
+        }
+      }
+    },
+    "recordListRequiresRawRequest": {
+      "if": {"$ref": "#/$defs/hasRecordListResponse"},
+      "then": {
+        "required": ["request"],
+        "properties": {"request": {"type": "object", "properties": {"render": {"type": "null"}}}}
+      }
+    },
+    "recordListRequiresHTTPExtract": {
+      "$ref": "#/$defs/recordListRequiresRawRequest",
+      "if": {"$ref": "#/$defs/hasRecordListResponse"},
+      "then": {"properties": {"type": {"const": "httpExtract"}}}
+    },
+    "localizedText": {"anyOf": [{"type": "string"}, {"type": "object", "additionalProperties": {"type": "string"}}]},
+    "optionGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "options"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Za-z0-9_]+$"},
+        "options": {"type": "array", "items": {"$ref": "#/$defs/option"}, "minItems": 1},
+        "label": {"anyOf": [{"$ref": "#/$defs/localizedText"}, {"type": "null"}]},
+        "defaultOption": {"type": ["string", "null"]}
+      }
+    },
+    "option": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "label": {"anyOf": [{"$ref": "#/$defs/localizedText"}, {"type": "null"}]},
+        "value": {"type": ["string", "null"]},
+        "values": {
+          "type": ["object", "null"],
+          "propertyNames": {
+            "minLength": 1,
+            "not": {"anyOf": [{"pattern": "[^A-Za-z0-9_]"}, {"enum": ["id", "label"]}]}
+          },
+          "additionalProperties": {"type": "string"}
+        }
+      }
+    },
+    "cloudflare": {
+      "anyOf": [
+        {"enum": ["interactive", "detectOnly", "disabled"]},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode"],
+          "properties": {
+            "mode": {"enum": ["interactive", "detectOnly", "disabled"]},
+            "presentationURL": {"type": ["string", "null"]}
+          }
+        }
+      ]
+    },
+    "requestParameter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "value": {"type": "string"},
+        "when": {"anyOf": [{"$ref": "#/$defs/predicate"}, {"type": "null"}]}
+      }
+    },
+    "requestBody": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "fields"],
+          "properties": {
+            "type": {"enum": ["formURLEncoded"]},
+            "fields": {"type": "array", "items": {"$ref": "#/$defs/requestParameter"}}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "value"],
+          "properties": {"type": {"enum": ["json"]}, "value": {}}
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "text"],
+          "properties": {
+            "type": {"enum": ["rawText"]},
+            "text": {"type": "string"},
+            "contentType": {"type": ["string", "null"]}
+          }
+        }
+      ]
+    },
+    "webRenderOptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "waitForSelector": {"type": ["string", "null"]},
+        "timeoutSeconds": {"type": ["number", "null"]},
+        "settleMilliseconds": {"type": ["integer", "null"], "minimum": 0, "maximum": 5000}
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url"],
+      "properties": {
+        "url": {"type": "string"},
+        "method": {"type": ["string", "null"], "pattern": "^(?:[Gg][Ee][Tt]|[Pp][Oo][Ss][Tt]|[Hh][Ee][Aa][Dd])$"},
+        "query": {"type": ["array", "null"], "items": {"$ref": "#/$defs/requestParameter"}},
+        "headers": {"type": ["array", "null"], "items": {"$ref": "#/$defs/requestParameter"}},
+        "body": {"anyOf": [{"$ref": "#/$defs/requestBody"}, {"type": "null"}]},
+        "timeoutSeconds": {"type": ["number", "null"]},
+        "bypassCache": {"type": ["boolean", "null"]},
+        "cloudflare": {"anyOf": [{"$ref": "#/$defs/cloudflare"}, {"type": "null"}]},
+        "render": {"anyOf": [{"$ref": "#/$defs/webRenderOptions"}, {"type": "null"}]}
+      },
+      "allOf": [
+        {
+          "if": {"required": ["body"], "properties": {"body": {"type": "object"}}},
+          "then": {
+            "required": ["method"],
+            "properties": {"method": {"type": "string", "pattern": "^[Pp][Oo][Ss][Tt]$"}}
+          }
+        },
+        {
+          "if": {"required": ["render"], "properties": {"render": {"type": "object"}}},
+          "then": {
+            "properties": {"method": {"type": ["string", "null"], "pattern": "^[Gg][Ee][Tt]$"}, "body": {"type": "null"}}
+          }
+        }
+      ]
+    },
+    "statusRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min", "max"],
+      "properties": {
+        "min": {"type": "integer", "minimum": 100, "maximum": 599},
+        "max": {"type": "integer", "minimum": 100, "maximum": 599}
+      }
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {"enum": ["html", "json", "text", null]},
+        "preprocess": {"anyOf": [{"$ref": "#/$defs/responsePreprocessor"}, {"type": "null"}]},
+        "acceptStatus": {"anyOf": [{"$ref": "#/$defs/statusRange"}, {"type": "null"}]},
+        "encoding": {"type": ["string", "null"]},
+        "jsonRecordList": {"anyOf": [{"$ref": "#/$defs/jsonRecordList"}, {"type": "null"}]}
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": ["preprocess"],
+            "properties": {
+              "preprocess": {
+                "not": {
+                  "anyOf": [
+                    {"type": "null"},
+                    {"const": "none"},
+                    {"type": "object", "required": ["type"], "properties": {"type": {"const": "none"}}}
+                  ]
+                }
+              }
+            }
+          },
+          "then": {"required": ["type"], "properties": {"type": {"const": "json"}}}
+        },
+        {
+          "if": {"required": ["jsonRecordList"], "properties": {"jsonRecordList": {"type": "object"}}},
+          "then": {
+            "required": ["type"],
+            "properties": {
+              "type": {"const": "json"},
+              "preprocess": {
+                "anyOf": [
+                  {"enum": [null, "none", {"type": "none"}, "nextServerAction"]},
+                  {"type": "object", "required": ["type"], "properties": {"type": {"const": "nextServerAction"}}}
+                ]
+              }
+            },
+            "if": {
+              "required": ["preprocess"],
+              "properties": {"preprocess": {"enum": [null, "none", {"type": "none"}]}}
+            },
+            "then": {"properties": {"encoding": {"type": "null"}}},
+            "else": {
+              "if": {"required": ["preprocess"]},
+              "then": {
+                "properties": {"encoding": {"anyOf": [{"type": "null"}, {"type": "string", "pattern": "^[Uu][Tt][Ff]-8$"}]}}
+              },
+              "else": {"properties": {"encoding": {"type": "null"}}}
+            }
+          }
+        }
+      ]
+    },
+    "jsonRecordList": {
+      "type": "object",
+      "description": "Native JSON object and record-array contract (engine v3 or later). With nestedPaths or a nextServerAction preprocessor, minEngineVersion 6 or later is required. With optionalBoolean, minEngineVersion 7 or later is required. With url, stringArray or nullOrMissing, minEngineVersion 8 or later is required. With optionalStringArray, minEngineVersion 9 or later is required. The engine enforces the combined limit of 32 rules, key byte limits and non-overlapping paths.",
+      "additionalProperties": false,
+      "required": ["arrayKey", "itemFields"],
+      "properties": {
+        "arrayKey": {"$ref": "#/$defs/jsonRecordKey"},
+        "rootFields": {"anyOf": [{"$ref": "#/$defs/jsonRecordFieldMap"}, {"type": "null"}]},
+        "itemFields": {"$ref": "#/$defs/jsonRecordFieldMap", "minProperties": 1},
+        "nestedPaths": {"type": ["boolean", "null"], "description": "When true, a single dot separates a parent object and child key. Otherwise all keys, including dots, are literal."}
+      }
+    },
+    "jsonRecordKey": {
+      "description": "Literal object key, not a JSON query. The engine limits the key to 1–128 UTF-8 bytes.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "jsonRecordFieldMap": {
+      "type": "object",
+      "maxProperties": 32,
+      "propertyNames": {"$ref": "#/$defs/jsonRecordKey"},
+      "additionalProperties": {
+        "enum": ["string", "optionalString", "integer", "optionalInteger", "boolean", "optionalURL", "optionalDouble", "optionalBoolean", "url", "stringArray", "optionalStringArray", "nullOrMissing"],
+        "description": "boolean, optionalURL and optionalDouble require minEngineVersion 5 or later. optionalBoolean requires 7 or later and accepts only a genuine JSON Boolean, null, or a missing key. Engine 8 adds required url and stringArray and the nullOrMissing check (no value is projected). Engine 9 adds optionalStringArray, which accepts a missing key or null and otherwise follows the stringArray rules."
+      }
+    },
+    "responsePreprocessor": {
+      "anyOf": [
+        {"enum": ["none", "ndjson", "nextServerAction"]},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {"type": {"enum": ["none", "ndjson"]}}
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": {"enum": ["nextServerAction"]},
+            "containsKey": {"type": ["string", "null"]},
+            "lineIndex": {"type": ["integer", "null"]},
+            "preferActionReference": {
+              "type": ["boolean", "null"],
+              "description": "Reserved for official XGet Home and Ranking. Origin and endpoint are validated by the engine."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "pattern"],
+          "properties": {
+            "type": {"enum": ["regexExtract"]},
+            "pattern": {"type": "string"},
+            "group": {"type": ["integer", "null"], "minimum": 0}
+          }
+        }
+      ]
+    },
+    "pipelineEndpoint": {
+      "$ref": "#/$defs/recordListRequiresRawRequest",
+      "if": {
+        "required": ["response"],
+        "properties": {"response": {"type": "object", "required": ["type"], "properties": {"type": {"enum": ["json", "text"]}}}}
+      },
+      "then": {"properties": {"parser": {"$ref": "#/$defs/withoutClosedAnchorIndex"}}},
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["request", "parser"],
+      "properties": {
+        "request": {"$ref": "#/$defs/request"},
+        "parser": {
+          "anyOf": [
+            {"$ref": "#/$defs/itemParser"},
+            {"type": "array", "items": {"$ref": "#/$defs/itemParser"}, "minItems": 1}
+          ]
+        },
+        "prepareSteps": {"type": ["array", "null"], "items": {"$ref": "#/$defs/prepareStep"}},
+        "response": {"anyOf": [{"$ref": "#/$defs/response"}, {"type": "null"}]},
+        "pagination": {"anyOf": [{"$ref": "#/$defs/pagination"}, {"type": "null"}]},
+        "errorFields": {"type": ["object", "null"], "additionalProperties": {"$ref": "#/$defs/fieldRule"}},
+        "errors": {"type": ["array", "null"], "items": {"$ref": "#/$defs/responseErrorRule"}},
+        "hydrate": {"type": ["boolean", "null"]}
+      }
+    },
+    "prepareStep": {
+      "$ref": "#/$defs/recordListRequiresHTTPExtract",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "request", "extract"],
+      "properties": {
+        "type": {"enum": ["httpExtract", "scriptAssetExtract", "webViewRender"]},
+        "request": {"$ref": "#/$defs/request"},
+        "extract": {"type": "object", "additionalProperties": {"$ref": "#/$defs/fieldRule"}, "minProperties": 1},
+        "id": {"type": ["string", "null"]},
+        "cacheTTLSeconds": {"type": ["number", "null"], "minimum": 0, "maximum": 86400},
+        "when": {"anyOf": [{"$ref": "#/$defs/predicate"}, {"type": "null"}]},
+        "response": {"anyOf": [{"$ref": "#/$defs/response"}, {"type": "null"}]},
+        "scripts": {"anyOf": [{"$ref": "#/$defs/scriptAssetFilter"}, {"type": "null"}]},
+        "requires": {"anyOf": [{"$ref": "#/$defs/predicate"}, {"type": "null"}]}
+      }
+    },
+    "scriptAssetFilter": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pathPrefix": {"type": ["string", "null"]},
+        "pathExtension": {"type": ["string", "null"]},
+        "reverseOrder": {"type": ["boolean", "null"]},
+        "maximumScripts": {"type": ["integer", "null"]}
+      }
+    },
+    "responseErrorRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["when", "kind"],
+      "properties": {
+        "when": {"$ref": "#/$defs/predicate"},
+        "kind": {"type": "string", "minLength": 1},
+        "message": {"anyOf": [{"$ref": "#/$defs/fieldRule"}, {"type": "null"}]}
+      }
+    },
+    "itemParser": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["items", "fields"],
+      "if": {"required": ["closedAnchorIndex"], "properties": {"closedAnchorIndex": {"type": "string"}}},
+      "then": {
+        "properties": {
+          "fields": {
+            "description": "At least one field must match. The engine checks that this is the named field.",
+            "not": {"additionalProperties": {"not": {"$ref": "#/$defs/closedAnchorField"}}}
+          }
+        }
+      },
+      "properties": {
+        "items": {"type": "string"},
+        "closedAnchorIndex": {
+          "type": ["string", "null"], "pattern": "^[A-Za-z0-9_]+$",
+          "description": "HTML only. Name a field containing only extract: documentIndex and among: a or a.class. The engine checks this field after expansion."
+        },
+        "fields": {"type": "object", "additionalProperties": {"$ref": "#/$defs/fieldRule"}, "minProperties": 1},
+        "rootFields": {"type": ["object", "null"], "additionalProperties": {"$ref": "#/$defs/fieldRule"}},
+        "requires": {"anyOf": [{"$ref": "#/$defs/predicate"}, {"type": "null"}]},
+        "filter": {"anyOf": [{"$ref": "#/$defs/predicate"}, {"type": "null"}]},
+        "deduplicateBy": {"type": ["string", "null"]},
+        "failWhenAllDropped": {"type": ["boolean", "null"]},
+        "missingItems": {"enum": ["empty", "error", null]},
+        "emptyResult": {"enum": ["allow", "error", null]}
+      }
+    },
+    "closedAnchorField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["extract", "among"],
+      "properties": {
+        "extract": {"const": "documentIndex"},
+        "among": {"type": "string", "pattern": "^a(?:\\.[A-Za-z0-9_-]+)?$"}
+      }
+    },
+    "pagination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": {"enum": ["none", "page", "offset", "cursor", "clientSlice"]},
+        "pageSize": {"type": ["integer", "null"], "minimum": 1, "maximum": 1000},
+        "start": {"type": ["integer", "null"], "minimum": 0},
+        "requireExactPageSize": {"type": ["boolean", "null"]},
+        "countBasis": {"enum": ["raw", "parsed", null]},
+        "nextExtractor": {"anyOf": [{"$ref": "#/$defs/fieldRule"}, {"type": "null"}]},
+        "hasMoreExtractor": {"anyOf": [{"$ref": "#/$defs/fieldRule"}, {"type": "null"}]},
+        "totalExtractor": {"anyOf": [{"$ref": "#/$defs/fieldRule"}, {"type": "null"}]}
+      },
+      "allOf": [
+        {
+          "if": {"required": ["requireExactPageSize"], "properties": {"requireExactPageSize": {"type": "boolean"}}},
+          "then": {"required": ["pageSize"], "properties": {"type": {"enum": ["page", "offset"]}, "pageSize": {"type": "integer"}}}
+        },
+        {
+          "if": {"required": ["type"], "properties": {"type": {"const": "cursor"}}},
+          "then": {"required": ["nextExtractor"], "properties": {"nextExtractor": {"not": {"type": "null"}}}}
+        },
+        {
+          "if": {"required": ["type"], "properties": {"type": {"const": "clientSlice"}}},
+          "then": {"required": ["pageSize"], "properties": {"pageSize": {"type": "integer"}}}
+        },
+        {
+          "if": {"required": ["type"], "properties": {"type": {"const": "offset"}}},
+          "then": {
+            "anyOf": [
+              {"required": ["pageSize"], "properties": {"pageSize": {"type": "integer"}}},
+              {"required": ["hasMoreExtractor"], "properties": {"hasMoreExtractor": {"not": {"type": "null"}}}},
+              {"required": ["totalExtractor"], "properties": {"totalExtractor": {"not": {"type": "null"}}}}
+            ]
+          }
+        }
+      ]
+    },
+    "videoResolverStep": {
+      "$ref": "#/$defs/recordListRequiresHTTPExtract",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": {"enum": ["directField", "httpRedirectCapture", "httpExtract", "webViewRenderExtract", "webViewMedia"]},
+        "mediaHost": {"type": ["string", "null"], "minLength": 1},
+        "requires": {"anyOf": [{"$ref": "#/$defs/predicate"}, {"type": "null"}]},
+        "when": {"anyOf": [{"$ref": "#/$defs/predicate"}, {"type": "null"}]},
+        "field": {"type": ["string", "null"]},
+        "request": {"anyOf": [{"$ref": "#/$defs/request"}, {"type": "null"}]},
+        "response": {"anyOf": [{"$ref": "#/$defs/response"}, {"type": "null"}]},
+        "redirect": {"anyOf": [{"$ref": "#/$defs/redirectCapture"}, {"type": "null"}]},
+        "extract": {"anyOf": [{"$ref": "#/$defs/fieldRule"}, {"type": "null"}]}
+      },
+      "allOf": [
+        {
+          "if": {"required": ["requires"], "properties": {"requires": {"type": "object"}}},
+          "then": {
+            "required": ["extract"],
+            "properties": {
+              "type": {"enum": ["httpExtract", "webViewRenderExtract", "httpRedirectCapture"]},
+              "extract": {"not": {"type": "null"}}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"type": {"const": "webViewMedia"}}},
+          "then": {
+            "required": ["request", "mediaHost"],
+            "properties": {
+              "request": {"type": "object", "properties": {"method": {"pattern": "^[Gg][Ee][Tt]$"}, "body": {"type": "null"}}},
+              "mediaHost": {"type": "string"},
+              "field": {"type": "null"},
+              "response": {"type": "null"},
+              "redirect": {"type": "null"},
+              "extract": {"type": "null"}
+            }
+          },
+          "else": {"properties": {"mediaHost": {"type": "null"}}}
+        },
+        {
+          "if": {"required": ["type"], "properties": {"type": {"const": "httpRedirectCapture"}}},
+          "then": {
+            "required": ["request", "redirect"],
+            "properties": {"request": {"type": "object"}, "redirect": {"type": "object"}}
+          }
+        },
+        {
+          "if": {"required": ["type"], "properties": {"type": {"enum": ["httpExtract", "webViewRenderExtract"]}}},
+          "then": {
+            "required": ["request", "extract"],
+            "properties": {"request": {"type": "object"}, "extract": {"not": {"type": "null"}}}
+          }
+        }
+      ]
+    },
+    "redirectCapture": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hosts": {"type": ["array", "null"], "items": {"type": "string"}},
+        "extensions": {"type": ["array", "null"], "items": {"type": "string"}}
+      },
+      "anyOf": [
+        {
+          "required": ["hosts"],
+          "properties": {"hosts": {"type": "array", "items": {"type": "string"}, "minItems": 1}}
+        },
+        {
+          "required": ["extensions"],
+          "properties": {"extensions": {"type": "array", "items": {"type": "string"}, "minItems": 1}}
+        }
+      ]
+    },
+    "fieldRule": {
+      "anyOf": [
+        {"type": "string"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "value": {"type": ["string", "null"]},
+            "template": {"type": ["string", "null"]},
+            "localizedTemplate": {"type": ["object", "null"], "additionalProperties": {"type": "string"}, "minProperties": 1},
+            "from": {"type": ["string", "null"]},
+            "path": {"type": ["string", "null"]},
+            "paths": {"type": ["array", "null"], "items": {"type": "string"}, "minItems": 1},
+            "jsonScalarType": {"enum": ["string", "boolean", null]},
+            "selector": {"type": ["string", "null"]},
+            "scope": {
+              "enum": [
+                "self",
+                "ancestor",
+                "previousSibling",
+                "nextSibling",
+                "previousDocumentMatch",
+                "nextDocumentMatch",
+                "document",
+                null
+              ]
+            },
+            "extract": {
+              "enum": ["text", "rawText", "ownText", "innerHTML", "outerHTML", "attr", "attrs", "documentIndex", null]
+            },
+            "attr": {"type": ["string", "null"]},
+            "attrs": {"type": ["array", "null"], "items": {"type": "string"}},
+            "index": {"anyOf": [{"anyOf": [{"type": "integer"}, {"const": "all"}]}, {"type": "null"}]},
+            "indexFrom": {"type": ["string", "null"]},
+            "maxSourceDistance": {"type": ["integer", "null"]},
+            "among": {"type": ["string", "null"]},
+            "regex": {"type": ["string", "null"]},
+            "captureGroup": {"type": ["integer", "null"], "minimum": 0},
+            "transforms": {"type": ["array", "null"], "items": {"$ref": "#/$defs/transform"}},
+            "when": {"anyOf": [{"$ref": "#/$defs/predicate"}, {"type": "null"}]},
+            "fallback": {"type": ["array", "null"], "items": {"$ref": "#/$defs/fieldRule"}},
+            "default": {"type": ["string", "null"]},
+            "required": {"type": ["boolean", "null"]}
+          },
+          "allOf": [
+            {
+              "if": {"required": ["jsonScalarType"], "properties": {"jsonScalarType": {"type": "string"}}},
+              "then": {
+                "anyOf": [
+                  {"required": ["path"], "properties": {"path": {"type": "string"}}},
+                  {"required": ["paths"], "properties": {"paths": {"type": "array"}}}
+                ],
+                "properties": {
+                  "value": {"type": "null"},
+                  "template": {"type": "null"},
+                  "localizedTemplate": {"type": "null"},
+                  "from": {"type": "null"},
+                  "selector": {"type": "null"},
+                  "scope": {"type": "null"},
+                  "extract": {"type": "null"},
+                  "attr": {"type": "null"},
+                  "attrs": {"type": "null"},
+                  "index": {"type": "null"},
+                  "indexFrom": {"type": "null"},
+                  "maxSourceDistance": {"type": "null"},
+                  "among": {"type": "null"},
+                  "fallback": {"type": "null"},
+                  "default": {"type": "null"}
+                }
+              }
+            },
+            {
+              "if": {"required": ["captureGroup"], "properties": {"captureGroup": {"type": "integer"}}},
+              "then": {"required": ["regex"], "properties": {"regex": {"type": "string"}}}
+            },
+            {
+              "not": {
+                "allOf": [
+                  {"required": ["index"], "properties": {"index": {"not": {"type": "null"}}}},
+                  {"required": ["indexFrom"], "properties": {"indexFrom": {"type": "string"}}}
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "predicate": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "field", "value"],
+          "properties": {
+            "op": {"enum": ["equals", "eq", "notEquals", "ne", "contains"]},
+            "field": {"type": "string"},
+            "value": {"type": ["string", "number", "boolean"]},
+            "caseInsensitive": {"type": ["boolean", "null"]}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "field", "value"],
+          "properties": {
+            "op": {"enum": ["gt", "gte", "lt", "lte"]},
+            "field": {"type": "string"},
+            "value": {"type": ["string", "number", "boolean"]}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "field", "pattern"],
+          "properties": {
+            "op": {"enum": ["matches"]},
+            "field": {"type": "string"},
+            "pattern": {"type": "string"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "field"],
+          "properties": {
+            "op": {"enum": ["isTextContentType"]},
+            "field": {"type": "string"},
+            "allowMissing": {"type": ["boolean", "null"], "default": false},
+            "allowJSON": {"type": ["boolean", "null"], "default": true}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "field"],
+          "properties": {
+            "op": {"enum": ["exists", "isXPostURL"]},
+            "field": {"type": "string"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "field", "values"],
+          "properties": {
+            "op": {"enum": ["in"]},
+            "field": {"type": "string"},
+            "values": {"type": "array", "items": {"type": ["string", "number", "boolean"]}},
+            "caseInsensitive": {"type": ["boolean", "null"]}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "conditions"],
+          "properties": {
+            "op": {"enum": ["and", "or"]},
+            "conditions": {"type": "array", "items": {"$ref": "#/$defs/predicate"}}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "condition"],
+          "properties": {
+            "op": {"enum": ["not"]},
+            "condition": {"$ref": "#/$defs/predicate"}
+          }
+        }
+      ]
+    },
+    "transform": {
+      "anyOf": [
+        {
+          "enum": [
+            "trim",
+            "lowercase",
+            "uppercase",
+            "decodeHTMLEntities",
+            "stripHTMLTags",
+            "unescapeSlashes",
+            "base64Decode",
+            "urlEncode",
+            "urlDecode",
+            "extractTweetID",
+            "extractTwimgMP4",
+            "canonicalTweetURL",
+            "formatNumber",
+            "resolveURL",
+            "upgradeHTTPS"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": {
+              "enum": [
+                "trim",
+                "lowercase",
+                "uppercase",
+                "decodeHTMLEntities",
+                "stripHTMLTags",
+                "unescapeSlashes",
+                "base64Decode",
+                "urlEncode",
+                "urlDecode",
+                "extractTweetID",
+                "extractTwimgMP4",
+                "canonicalTweetURL",
+                "formatNumber"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "value"],
+          "properties": {"type": {"enum": ["stripPrefix", "stripSuffix"]}, "value": {"type": "string"}}
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "from", "to"],
+          "properties": {"type": {"enum": ["replace"]}, "from": {"type": "string"}, "to": {"type": "string"}}
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "pattern", "replacement"],
+          "properties": {"type": {"enum": ["regexReplace"]}, "pattern": {"type": "string"}, "replacement": {"type": "string"}}
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "pattern"],
+          "properties": {
+            "type": {"enum": ["regexExtract"]},
+            "pattern": {"type": "string"},
+            "group": {"type": ["integer", "null"], "minimum": 0}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {"type": {"enum": ["resolveURL"]}, "base": {"type": ["string", "null"]}}
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": {"enum": ["upgradeHTTPS"]},
+            "hosts": {"type": ["array", "null"], "items": {"type": "string"}}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "names"],
+          "properties": {"type": {"enum": ["removeQueryParams"]}, "names": {"type": "array", "items": {"type": "string"}}}
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "name"],
+          "properties": {
+            "type": {"const": "urlQueryItem"},
+            "name": {"type": "string", "pattern": "\\S"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "path"],
+          "properties": {
+            "type": {"const": "jsonQuery"},
+            "path": {"type": "string", "pattern": "\\S", "maxLength": 4096}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "component"],
+          "properties": {
+            "type": {"enum": ["urlComponent"]},
+            "component": {"enum": ["scheme", "host", "path", "query", "fragment", "lastPathComponent"]}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "template"],
+          "properties": {"type": {"enum": ["template"]}, "template": {"type": "string"}}
+        }
+      ]
+    }
+  }
+}

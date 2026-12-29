@@ -1,0 +1,13 @@
+@import "@fontsource-variable/geist";
+
+:root {
+  --im-font: "Geist Variable", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "BIZ UDPGothic", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  --im-bg: #0b0e0e;
+  --im-surface: #141919;
+  --im-border: #293130;
+  --im-text: #f2f6f5;
+  --im-muted: #a7b6b3;
+  --im-mint: #7be1c3;
+  --im-ink: #0b2922;
+}

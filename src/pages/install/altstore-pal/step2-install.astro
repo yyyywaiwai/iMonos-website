@@ -6,51 +6,50 @@ import ScreenshotGrid from "@/components/ScreenshotGrid.astro";
 
 const instructions = [
   {
-    title: "AltStore PALのサイトにアクセス",
-    body: 'iPhoneのSafariで<a href="https://altstore.io/#Downloads" target="_blank" rel="noreferrer">altstore.io</a>を開き、Downloadsセクションまでスクロールします。',
+    title: "Safari で公式サイトを開く",
+    body: 'iPhone の Safari で <a href="https://altstore.io/#Downloads" target="_blank" rel="noreferrer">altstore.io</a> を開き、「Downloads」までスクロールします。',
   },
   {
-    title: "Downloadボタンをタップ",
-    body: "緑色の「Download」ボタンをタップして、AltStore PALのインストールを開始します。",
+    title: "AltStore PAL を選ぶ",
+    body: "「AltStore PAL」の「Download」をタップします。",
   },
   {
-    title: "設定アプリで許可",
-    body: "設定アプリを開き、最上部（Apple IDのすぐ下）に表示される「AltStore LLCからのMarketplaceを許可」をタップして「許可」を選択します。",
+    title: "インストールを許可する",
+    body: "画面に表示される説明を読み、「許可」をタップします。「設定」を開くよう求められたら、AltStore LLC のマーケットプレイスを選んで許可します。",
   },
   {
-    title: "インストールを完了",
-    body: "再びSafariに戻り、もう一度「Download」をタップします。表示される確認画面で「App Marketplaceをインストール」を選択して完了です。",
+    title: "インストールを完了する",
+    body: "確認画面で「App Marketplaceをインストール」をタップします。「設定」に移った場合は、先に Safari に戻って「Download」をもう一度タップします。",
   },
 ];
 ---
 
 <InstallLayout
-  title="AltStore PALのインストール - AltStore PAL インストール | iMons"
-  description="AltStore PALをiPhoneにインストールする方法"
+  title="iPhone に AltStore PAL をインストールする | iMons"
+  description="Safari で AltStore PAL を開き、iPhone へのインストールを許可する手順です。"
   canonicalPath="/install/altstore-pal/step2-install.html"
   step={2}
-  kicker="Step 2 of 4"
-  heading="AltStore PALのインストール"
-  subtitle="まずはAltStore PALをiPhoneにインストールします。"
+  heading={["AltStore PAL を", "インストール"]}
+  subtitle="iMons の配布元を登録するために、まず AltStore PAL を入れます。すでにインストールしている場合は次の手順に進んでください。"
 >
-  <p class="mt-6 rounded-lg bg-muted/50 px-4 py-3 text-sm leading-7 text-muted-foreground">
-    この手順は Safari
-    で進めてください。別ブラウザでは Marketplace の許可やインストールの引き継ぎが正しく動かない場合があります。
+  <p class="mt-4 border-l-2 border-input pl-4 text-sm leading-7 text-muted-foreground">
+    インストールには Safari を使います。許可画面の表示は iOS のバージョンによって異なります。<a class="text-foreground underline underline-offset-4" href="https://support.apple.com/ja-jp/117767">Apple のインストール手順</a>も参考にしてください。
   </p>
 
-  <ScreenshotGrid
-    eager
-    shots={[
-      {
-        src: "/res/altpal-1.jpg",
-        alt: "AltStore PAL Download画面",
-        width: 750,
-        height: 1334,
-      },
-    ]}
-  />
-
-  <InstructionList items={instructions} />
+  <div class="mt-8 grid items-start gap-8 sm:grid-cols-[1fr_2fr] md:grid-cols-[16rem_1fr]">
+    <ScreenshotGrid
+      eager
+      shots={[
+        {
+          src: "/res/altpal-1.jpg",
+          alt: "Safari で開いた AltStore PAL の「Download」ボタン",
+          width: 750,
+          height: 1334,
+        },
+      ]}
+    />
+    <InstructionList items={instructions} />
+  </div>
 
   <InstallNav
     prev={{

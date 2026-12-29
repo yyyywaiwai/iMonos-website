@@ -1,0 +1,41 @@
+<a href="/" class="brand" aria-label="iMons ホーム">
+  <img src="/app-icon.png" alt="" width="32" height="32" />
+  iMons
+</a>
+
+{Astro.url.pathname.startsWith("/docs/") && (
+  <a class="guide" href="/docs/custom-sources">ガイド</a>
+)}
+
+<style>
+  .guide {
+    align-self: center;
+    margin-left: 0.75rem;
+    padding-left: 0.75rem;
+    border-left: 1px solid var(--im-border);
+    font-size: 0.9375rem;
+    color: var(--im-muted);
+    text-decoration: none;
+  }
+
+  .guide:hover {
+    color: var(--im-mint);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: inherit;
+    font-size: 1.125rem;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 0.5rem;
+  }
+
+  img {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.5rem;
+  }
+</style>

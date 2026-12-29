@@ -1,0 +1,25 @@
+---
+import { ArrowUpRight } from "lucide-react";
+
+const links = [
+  { href: "/#sources", label: "公式ソース" },
+  { href: "/#features", label: "機能" },
+  { href: "/docs/custom-sources", label: "カスタムソースの作り方" },
+  { href: "/story", label: "Story" },
+  { href: "https://discord.com/invite/DfRhN8uFjX", label: "Discord", external: true },
+];
+---
+
+{
+  links.map(({ href, label, external }) => (
+    <a
+      href={href}
+      {...(external && { target: "_blank", rel: "noreferrer" })}
+      aria-current={href === Astro.url.pathname.replace(/\.html$/, "") ? "page" : undefined}
+      class="flex min-h-11 items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-primary md:min-h-9"
+    >
+      {label}
+      {external && <ArrowUpRight className="size-4" strokeWidth={1.5} aria-hidden="true" />}
+    </a>
+  ))
+}

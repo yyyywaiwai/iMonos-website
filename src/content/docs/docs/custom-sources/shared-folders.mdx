@@ -1,0 +1,88 @@
+---
+title: Linkex・Gofile の共有リンクから保存する
+description: iMons の「保存」タブで共有リンクを開き、動画を選んでダウンロードする手順と、カスタムソースでフォルダを開くための設定例です。
+sidebar:
+  label: 共有リンクから保存
+---
+
+import { Code } from '@astrojs/starlight/components';
+import definition from '/public/examples/custom-sources/folders.imonossource?raw';
+import response from '/public/examples/custom-sources/folders.json?raw';
+
+Linkex や Gofile の共有リンクを受け取ったら、iMons の「保存」タブから動画を選んでダウンロードできます。**カスタムソースの登録は不要です。**
+
+Linkex を使う場合は、先に「設定」で「外部サービスと翻訳」を開き、「Linkexにサインイン」を押します。Gofile の公開フォルダは通常、サインインせずに開けます。
+
+## 共有リンクを貼り付けて動画を選ぶ
+
+1. 「保存」タブで「DL済み」を開き、右上の「＋」を押します。保存先の選択画面が出たら、保存したい場所を選びます。
+2. 「URLからダウンロード」に共有リンクを貼り付け、「動画を選択」を押します。
+3. 一覧で動画をプレビューします。最初は全件が選ばれているので、一部だけ保存する場合は「全解除」を押してから必要な動画を選びます。
+4. 選択した件数を確認し、「ダウンロード」を押します。
+
+| サービス | 共有リンクの形式 |
+| --- | --- |
+| Linkex | `https://linkex.io/d/ID` または `https://linkex.io/f/ID`。`www.linkex.io` と `l2e.click` でも同じパスを使えます。 |
+| Gofile | `https://gofile.io/d/ID` |
+
+`ID` は実際の共有リンクに含まれるフォルダの識別子です。リンクが期限切れの場合や、閲覧が制限されている場合は一覧を取得できないことがあります。
+
+どちらのサービスでも、MP4、MOV、M4V、WebM、MKV が動画の一覧に入ります。Gofile では AVI も対象です。一覧に表示されても、映像や音声の形式によっては端末で再生できない場合があります。
+
+## カスタムソースから共有フォルダを開く
+
+作品一覧から共有フォルダを開くソースを作るときは、**再生だけにするか、ダウンロードもできるようにするか**で設定を選びます。
+
+| 目的 | 定義に書く項目 | 必要なエンジン |
+| --- | --- | --- |
+| 共有先で動画を選んで再生する | `"playback": "sharedLink"` と `videoResolver` | 10 以上 |
+| フォルダを開き、再生やダウンロードをする | `"presentation": "sharedFolder"` と `folderDriver` | 11 以上 |
+
+どちらも共有先を確認し、「共有先の動画を表示」を押して開きます。サービスへのサインインには iMons の設定を使います。ソース定義にログイン情報を書き込む必要はありません。
+
+## Gofile の定義例
+
+次の JSON は作品の一覧を返すサイトの応答例です。`share` には共有ページの URL を入れます。サービスの API や動画ファイルの URL は使いません。
+
+<Code code={response} lang="json" title="folders.json" />
+
+各フォルダの `share` を `redirectURL` に入れます。`folderDriver` に `gofile`、`allowedHosts` に実際の共有先のホスト名を指定します。
+
+<Code code={definition} lang="json" title="folders.imonossource" />
+
+- <a href="/examples/custom-sources/folders.imonossource" download="folders.imonossource">定義を保存する（folders.imonossource）</a>
+- <a href="/examples/custom-sources/folders.json" download>応答を保存する（folders.json）</a>
+
+例のサイトとフォルダ ID は架空です。`monos-source-cli` を使う場合は、次のコマンドで共有先の判定まで試せます。共有サービスには接続しません。
+
+```sh
+monos-source-cli test folders.imonossource \
+  --fixture-request GET https://clips.example/folders folders.json \
+  --resolve-first
+```
+
+`resolvedPlayback.host` は `gofile.io` になります。`resolvedPlayback.mode` は共有フォルダでも `sharedLink` と出るので、ダウンロードの可否は定義の `presentation` で確かめます。
+
+## Linkex に変更する場合
+
+同じ例を Linkex で試すには、次の 2 か所を変更します。
+
+1. `folders.json` の `share` を `https://linkex.io/f/Example_Folder` に書き換えます。
+2. `folders.imonossource` の `folderDriver` と `allowedHosts` だけを次の値に差し替えます。
+
+```json
+{
+  "folderDriver": "linkex",
+  "allowedHosts": ["linkex.io"]
+}
+```
+
+先ほどのコマンドをもう一度実行し、`resolvedPlayback.host` が `linkex.io` になれば、Linkex の共有先として認識されています。
+
+`www.linkex.io` や `l2e.click` のリンクを使うときは、`allowedHosts` にそのホスト名を指定します。ワイルドカードだけでは共有フォルダを開けません。`homepage` と同じホストなら自動で許可されます。
+
+## 共有ページの URL に関する制約
+
+カスタムソースの共有リンクは HTTPS に限ります。ID に使えるのは半角英数字、`_`、`-` の 1〜256 文字です。URL にユーザー名、パスワード、ポート、クエリ、フラグメントは含めず、ID の直後で終えます。
+
+`sharedFolder` に `playback` や `webViewMedia` は併用できません。`videoResolver` を省く場合は、各一覧の `parser.fields` か、必ず実行する `itemHydration.fields` で `redirectURL` を用意します。指定する場合は、最後に得た共有先が `folderDriver` のサービスと一致するようにします。

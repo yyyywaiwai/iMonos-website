@@ -1,0 +1,178 @@
+---
+title: リクエストと応答
+description: 取得先の URL、変数、GET・POST、許可するホスト、事前取得、HTML の描画、JSON の前処理、Cookie の扱いを説明します。
+---
+
+`request` はサイトに送る内容、`response` は返ってきたデータの読み方です。検索を例に、`search.endpoint` のうち、この 2 項目だけを抜き出すと次のようになります。
+
+```json
+{
+  "request": {
+    "url": "{{homepage}}/api/videos",
+    "query": [
+      { "name": "q", "value": "{{query}}" },
+      { "name": "cursor", "value": "{{cursor}}" }
+    ]
+  },
+  "response": { "type": "json" }
+}
+```
+
+検索語が `sea & sky` なら、初回のクエリは `?q=sea%20%26%20sky` です。`query` に指定した値は自動でエンコードされます。上の例を組み込んだ[検索用の定義](/docs/custom-sources/feed)で、次のページの URL も確かめられます。
+
+## 接続先を指定する
+
+`homepage` のホストは自動で許可されます。たとえば `https://clips.example` の画像が `img.clips.example` にあり、動画が `media.clips.example` にある場合は、定義の一番外側に次の項目を加えます。
+
+```json
+{
+  "allowedHosts": ["img.clips.example", "media.clips.example"]
+}
+```
+
+ホスト名だけを書きます。`https://`、パス、ポート、変数は含めません。`*.clips.example` はサブドメインに一致しますが、`clips.example` 自体には一致しません。共有フォルダと `webViewMedia` には具体的なホスト名が必要です。
+
+追加したホストは画像だけでなく、ほかのリクエストでも使えます。実際に必要なホストだけを指定してください。一覧、詳細ページ、リダイレクト先、抽出した画像や動画の URL も確認の対象です。
+
+カスタムソースの接続先は公開 HTTPS サイトに限ります。通常のリクエストには IP アドレスを直接書かず、公開ホスト名を指定します。端末内やプライベートネットワークのアドレス、ユーザー名やパスワードを埋め込んだ URL は使えません。
+
+## GET と POST
+
+| `request` のキー | 指定方法 |
+| --- | --- |
+| `url` | 必須。変数を置き換えた後に、ホスト名を含む完全な URL になるようにします。 |
+| `method` | `GET`（既定）または `POST`。カスタムソースでは `HEAD` は使えません。 |
+| `query` | `name` と `value` の組を配列で指定します。`when` が偽なら、その組を送りません。 |
+| `headers` | `query` と同じ書き方です。同名の `defaultHeaders` より個別の指定が優先されます。 |
+| `body` | POST 専用です。形式を `type` で選びます。 |
+| `timeoutSeconds` | 5〜60 秒。1 回の応答の上限は 5 MiB です。 |
+| `bypassCache` | `true` なら端末の HTTP キャッシュを使わずに読み込みます。 |
+| `render` | サイトのスクリプトで表示される HTML を読みます。GET 専用です。 |
+
+検索語を JSON 本文で受け取るサイトでは、たとえば `request` を次のように書きます。
+
+```json
+{
+  "method": "POST",
+  "url": "{{origin}}/api/search",
+  "body": {
+    "type": "json",
+    "value": { "q": "{{query}}", "limit": 20, "cursor": "{{cursor}}" }
+  }
+}
+```
+
+`json` では、文字列の中の変数だけを展開します。数値の `20` はそのまま数値ですが、`"{{limit}}"` は展開後も文字列です。値がない場合は、該当するキーや配列の要素を省きます。
+
+フォームには `{"type":"formURLEncoded","fields":[{"name":"q","value":"{{query}}"}]}` が使えます。テキストの本文には `{"type":"rawText","text":"{{query}}","contentType":"text/plain"}` を使います。
+
+## 変数の書き方
+
+`{{名前}}` を使うと、その場所で参照できる値を差し込めます。たとえば `homepage` が `https://clips.example/archive/` なら、`{{homepage}}` は `https://clips.example/archive`、`{{origin}}` は `https://clips.example` です。
+
+| 使う場面 | 変数 |
+| --- | --- |
+| 共通 | `homepage`、`origin`、`host`、`source.id`、`source.name`、`locale.language` |
+| 機能ごとの入力 | `query`、`username`、`input`、`options.グループ名` |
+| ページ送り | `page`、`pageToken`、`offset`、`cursor`、`limit`、`pageSize`。使える変数は[方式](/docs/custom-sources/pagination)によって異なります。 |
+| 事前取得の後 | `vars.名前` |
+| 応答を受け取った後 | `response.url`（転送後の URL）、`response.status`、`response.body`（前処理前の本文）、`response.header.content-type` など |
+| 一覧の解析 | 応答全体の `root.名前` と作品ごとの `item.名前` |
+| 詳細の補完 | `item.名前` と補完前の `list.名前`。一覧の `root` は引き継ぎません。 |
+| 動画や投稿のリンクを決めるとき | 共通の変数と `item.名前`。一覧の `vars` や `root` は引き継ぎません。 |
+
+元の作品 ID を動画や投稿の URL のパスに入れる例が `{{item.rawId|urlencode}}` です。ほかに `trim`、`lower`、`upper`、`json` があり、`{{username|trim|lower}}` のように複数の変換を順に適用できます。
+
+クエリとフォームの値は自動でエンコードされます。JSON 本文の文字列も自動でエスケープされるため、重ねて変換する必要はありません。
+
+### 変数に値がない場合
+
+たとえば最初のページで `cursor` が未指定の場合、`query` に `"value":"{{cursor}}"` と書くとパラメーター自体を省きます。`"value":"{{cursor?}}"` と書くと空文字になるので、`cursor=` を送ります。
+
+`headers` やフォームも、必要な値がなければその組を省きます。一方、`request.url` や `rawText` の必須変数が欠けると `missingVariables` エラーになります。`?` を付けても、別の機能でしか使えない変数が使えるようにはなりません。
+
+## 一覧の前に値を取得する
+
+たとえば、最新号の番号を `/config` から取得し、それを指定して一覧を開くサイトでは、`prepareSteps` を使います。次はエンドポイントの `prepareSteps` と `request` の例です。別途 `parser` を指定します。
+
+```json
+{
+  "prepareSteps": [{
+    "type": "httpExtract",
+    "request": { "url": "{{origin}}/config" },
+    "response": { "type": "json" },
+    "extract": { "edition": { "path": "edition" } },
+    "cacheTTLSeconds": 300
+  }],
+  "request": {
+    "url": "{{origin}}/videos",
+    "query": [{ "name": "edition", "value": "{{vars.edition}}" }]
+  }
+}
+```
+
+`/config` が `{"edition":"spring"}` を返すと、一覧の取得先は `/videos?edition=spring` です。各ステップでは `when` で実行するかを決め、取得した値を `extract` で読み、`requires` で結果を確認します。`extract` は最低 1 項目が必要で、`required: false` を指定した項目以外は値が必要です。
+
+- `httpExtract`：HTTP 応答を読み取ります。
+- `webViewRender`：サイトが描画した後の HTML を読み取ります。
+- `scriptAssetExtract`：同じオリジンにある `script[src]` のファイルをテキストとして調べます。最大 24 件のうち、条件を満たす最初の 1 ファイルを使います。`request.render` とは併用しません。
+
+準備は最大 6 ステップです。`cacheTTLSeconds` は結果を再利用する秒数で、0〜86,400 の範囲で指定します。既定の `0` では再利用しません。
+
+## 応答の形式とエラー
+
+一覧の `response` を省くと、応答の形式は HTML、成功とみなすステータスは 200〜299 です。形式を変えるには `type`、範囲を変えるには `acceptStatus` の `min` と `max` を指定します。文字コードを明示するときは `encoding` に `utf-8` などの名前を書きます。
+
+一覧の `parser` に使える形式は `html` と `json` です。`text` は、動画の解決などで本文を文字列として扱う場合に使います。
+
+JSON の外側に別の記述がある場合は `response.preprocess` で前処理を指定します。
+
+| `type` | 動作 |
+| --- | --- |
+| `none` | そのまま JSON として読みます。 |
+| `ndjson` | 空行を除き、各行の JSON を 1 つの配列にまとめます。 |
+| `nextServerAction` | 行 ID の付いた応答から対象の行を選びます。`containsKey` があれば指定した文字列を引用符付きで探し、なければ `lineIndex` で選びます。 |
+| `regexExtract` | `pattern` の最初の一致から `group` の部分を取り出します。既定は `1`、一致全体は `0` です。 |
+
+`ndjson` と `nextServerAction` の行区切りは LF です。行末の CR は除きます。型の違いも検出したい場合は、[JSON の型を検査する方法](/docs/custom-sources/parsing)を参照してください。
+
+一覧で成功範囲外のステータスが返った場合は、`errorFields` で応答を読み、`errors` の先頭から条件が合うものを探します。次は HTTP 503 のとき、JSON の `message` を表示する例です。503 を `acceptStatus` に含めると、この処理には進みません。
+
+```json
+{
+  "errorFields": { "reason": { "path": "message" } },
+  "errors": [{
+    "when": { "op": "equals", "field": "response.status", "value": "503" },
+    "kind": "maintenance",
+    "message": "{{error.reason}}"
+  }]
+}
+```
+
+## ブラウザで描画した後の HTML を使う
+
+最初の HTML には作品がなく、ページを開いた後に一覧が表示されるサイトでは、`request` に次の `render` を加えます。
+
+```json
+{
+  "render": {
+    "waitForSelector": "article.clip",
+    "timeoutSeconds": 20,
+    "settleMilliseconds": 300
+  }
+}
+```
+
+この例では、最初の `article.clip` が現れてから 300 ミリ秒待って HTML を読みます。描画の待ち時間は既定 20 秒で、5〜60 秒の範囲です。追加で待つ時間は 0〜5,000 ミリ秒です。`waitForSelector` にはブラウザの `querySelector` で使える CSS を指定します。
+
+実行するのはサイト自身のスクリプトです。定義に JavaScript を書いて実行する仕組みはありません。描画は Builder や iMons で試してください。描画後の HTML を保存しておけば、CLI でも読み取り方を確かめられます。
+
+## ログインと Cookie
+
+`defaultCookiePolicy` には `disabled`（使わない）、`session`（セッション中）、`persistent`（継続して保存）のいずれかを指定します。`attachCookiesToMedia` は動画への Cookie の送信に関する指定です。いずれもホームページのサイトに対する既定値で、利用者のサイト別設定が優先されます。Cookie の保存期間は、アプリ全体で設定した期間が上限です。
+
+`auth.loginURL` はログイン画面、`auth.requiredCookies` は必要な Cookie の名前、`auth.hint` は説明です。iMons のサイト別設定から開くログイン画面は、ホームページと同じ HTTPS ホスト・ポートで、クエリやフラグメントのない URL にします。省略時はそのサイトの `/` を開きます。
+
+`cloudflare` は `interactive`、`detectOnly`、`disabled` から選べます。リクエストごとの指定が定義全体の指定に優先し、どちらも省略すると `interactive` です。確認画面が表示されたら、サイト上で利用者本人が操作します。
+
+定義には Cookie の値、パスワード、API キーを入れないでください。共有時に一部のヘッダーが取り除かれても、URL や本文に書いた情報まで消えるわけではありません。

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 2,
+  "id": "sample_clips",
+  "name": "Sample Clips",
+  "homepage": "https://clips.example",
+  "home": {
+    "request": { "url": "{{homepage}}/videos" },
+    "parser": {
+      "items": "article.clip",
+      "fields": {
+        "id": { "attr": "data-id" },
+        "altText": { "selector": "a[href]" },
+        "thumbnailURL": { "selector": "img", "attr": "src" },
+        "directVideoURL": { "selector": "a[href]", "attr": "href" }
+      }
+    }
+  }
+}

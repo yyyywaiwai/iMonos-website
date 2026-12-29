@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "minEngineVersion": 11,
+  "id": "sample_feed",
+  "name": "Sample Feed",
+  "homepage": "https://clips.example",
+  "fragments": {
+    "listing": {
+      "request": {
+        "url": "{{homepage}}/api/videos",
+        "query": [{ "name": "cursor", "value": "{{cursor}}" }]
+      },
+      "response": { "type": "json" },
+      "parser": {
+        "items": "videos",
+        "fields": {
+          "id": { "path": "id" },
+          "altText": { "path": "title" },
+          "thumbnailURL": { "path": "image" },
+          "directVideoURL": { "path": "video" }
+        }
+      },
+      "pagination": { "type": "cursor", "nextExtractor": { "path": "nextCursor" } }
+    }
+  },
+  "home": { "$ref": "listing" },
+  "search": {
+    "endpoint": {
+      "$ref": "listing",
+      "request": {
+        "url": "{{homepage}}/api/videos",
+        "query": [
+          { "name": "q", "value": "{{query}}" },
+          { "name": "cursor", "value": "{{cursor}}" }
+        ]
+      }
+    }
+  }
+}
