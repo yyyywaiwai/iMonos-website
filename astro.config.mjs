@@ -39,6 +39,7 @@ export default defineConfig({
           label: "カスタムソースの作り方",
           items: [
             "docs/custom-sources",
+            "docs/custom-sources/ai",
             "docs/custom-sources/builder",
             "docs/custom-sources/form",
             "docs/custom-sources/quickstart",
