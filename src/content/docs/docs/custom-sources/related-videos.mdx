@@ -1,0 +1,120 @@
+---
+title: 「他の動画」の取得元を選ぶ
+description: iMons と BirdSmith のビジュアルエディタで、同じ投稿者の動画や作品ごとのおすすめを表示するように設定します。relatedVideos の書き方と、保存した JSON で専用 URL を試す手順も紹介します。
+sidebar:
+  label: 「他の動画」の設定
+---
+
+import { Code } from '@astrojs/starlight/components';
+import Screens from '@/components/SourceScreens.astro';
+import definition from '/public/examples/custom-sources/related.imonossource?raw';
+
+iMons の動画の詳細画面や「リンクを確認」に、同じ投稿者の動画や作品ごとのおすすめを並べられます。
+
+初期設定は「自動」です。投稿者別の一覧（`account`）が設定済みで、作品から投稿者名（`username`）を読み取れるなら、そのまま同じ投稿者の動画を表示できます。`account` がないと、iMons の「ソースを確認」には「表示しない」と出ます。
+
+## ビジュアルエディタを開く
+
+- **iMons**：「設定」→「カスタムコンテンツソース」で登録済みのソースを選び、「ビジュアルエディタで編集」を押します。[フォームで作成](/docs/custom-sources/form)したときは、登録前の「ソースを確認」からも開けます。
+- **BirdSmith**：「ソースの概要」で「名前や設定を変更」を押します。コードの編集画面では「ビジュアルエディタ」（狭い画面では「項目編集」）を選びます。
+
+**「専用 URL」から別の方法に切り替えて反映すると、専用の取得先と抽出ルールが削除されます。** 残したい場合は、先に[ソースファイルを保存](/docs/custom-sources/import#上書きするか別のソースとして残すか)してください。切り替えを確定するには「変更時に専用 URL と抽出ルールを削除する」をオンにします。
+
+「編集項目を選ぶ」→「他の動画」→「取得方法」で、次のいずれかを選びます。
+
+<Screens steps={[
+  ['jump', '「他の動画」に移動する', 24.5],
+  ['mode', '「専用 URL」を選ぶ', 58.5],
+  ['example-url', '新しい取得先を入力する', 59],
+]} />
+
+| 取得方法 | iMons の動作 | `relatedVideos.mode` |
+| --- | --- | --- |
+| 自動 | `account` と投稿者名がそろった場合だけ、同じサイトの投稿者別一覧を表示します。 | `relatedVideos` ごと省略 |
+| X の投稿者 | X のユーザー名から、その人の動画を探します。 | `x` |
+| このサイトの投稿者 | 同じサイトの `account.endpoint` に投稿者名を渡します。`account` の定義が必要です。 | `account` |
+| 専用 URL | 作品ごとにおすすめを取得します。投稿者名がなくても使えます。 | `endpoint` |
+| 表示しない | 「他の動画」を取得しません。投稿者別の一覧の設定は残ります。 | `disabled` |
+
+**「X の投稿者」を選ぶと、iMons は「他の動画」を読み込むときにユーザー名を外部サービスに送ります。** 送信先は「ユーザー動画取得方法」で指定したサービスです。サイト独自の会員 ID には使わないでください。ほかの方法で必要な情報が見つからなくても、自動で X に切り替わることはありません。
+
+## 投稿者名や動画 ID を指定する
+
+「このサイトの投稿者」で取得先が未設定なら、投稿者名を `{{username}}` に置き換えたパスを入力します。たとえば `/users/alice/videos` なら `/users/{{username}}/videos` です。
+
+「専用 URL」で作品ごとのおすすめを取得するには、動画 ID の部分を `{{shortId}}` に置き換えます。たとえば `/api/videos/101/related` なら `/api/videos/{{shortId}}/related` です。短縮 ID が作品 ID と同じなら、`shortId` を別に読み取る必要はありません。
+
+上の画面は「入力例を使う」を押した直後です。入力例は `/videos/{{shortId}}/related` なので、下のサンプルに合わせるなら先頭に `/api` を付けます。すでに取得先を設定してある場合は「他の動画のリクエスト」で変更できます。
+
+どちらの方法でも、新しい取得先には `/` で始まるパスか、許可済みホストの HTTPS URL を指定します。「抽出ルールのコピー元」が表示されたら、同じ形式の一覧を選びます。新しい取得先への接続は GET です。元のリクエストや事前処理、ページ送りの設定はコピーされません。
+
+### 一覧から投稿者名や短縮 ID を読み取る
+
+「ホームのパーサー」→「抽出項目を追加」で「項目」を選びます。JSON の一覧なら、次のように作品 1 件の中でのパスを指定し、「追加」を押します。
+
+| 一覧にある値 | 選ぶ項目 | JSON のパス |
+| --- | --- | --- |
+| `{"author":{"name":"alice"}}` | ユーザー名（username） | `author.name` |
+| `{"code":"101"}` | 短縮 ID（shortId） | `code` |
+
+HTML で `<span class="author">alice</span>` から投稿者名を読む場合は、CSS セレクターを `.author`、読み方を「テキスト」にします。検索やランキングからも作品を開く場合は、そちらのパーサーでも同じ値を取り出せるか確認します。
+
+入力が終わったら「反映」（Mac では「下書きに反映」）を押します。その後の保存手順はアプリごとに異なります。
+
+- **iMons**：「ソースを確認」で「他の動画の取得元」と通信先を見ます。登録済みなら「保存」、新規なら「インストール」を押します。
+- **BirdSmith**：編集画面で「保存」を押します。
+
+## 専用 URL の定義例
+
+ここでは、ホームで「朝の海」を開くと、おすすめに「星空の湖」が出るようにします。
+
+<ol class="source-flow not-content" role="list" aria-label="作品の ID からおすすめを取得する流れ">
+  <li><small>ホームの作品</small><strong>朝の海</strong><code>id: <b>101</b></code></li>
+  <li><small>専用 URL</small><strong>動画 ID を差し込む</strong><code>/api/videos/<b>101</b>/related</code></li>
+  <li><small>「他の動画」の結果</small><strong>星空の湖</strong><code>id: 103</code></li>
+</ol>
+
+定義形式は `schemaVersion: 2` のままです。「自動」以外を選ぶと、ビジュアルエディタが必要に応じて `minEngineVersion` を `12` に引き上げます。JSON を手で書く場合も、[`relatedVideos`](/docs/custom-sources/keys#relatedVideos) を指定するときは `12` 以上が必要です。`relatedVideos.endpoint` は `mode` が `endpoint` のときだけ指定します。
+
+<Code code={definition} lang="json" title="related.imonossource" />
+
+ホームとおすすめの応答は、どちらも `videos` に作品が並ぶため、`fragments.listing` の読み取り方を共用しています。専用 URL のパスには `{{shortId|urlencode}}` を使います。ビジュアルエディタで新しく URL を入力するときは、値が自動でエンコードされるので `{{shortId}}` だけで構いません。
+
+専用 URL に投稿者名も使う場合は、名前がないときに空欄でよければ `{{username?|urlencode}}` と書きます。`account.usernameTransforms` は専用 URL には適用されません。
+
+## 保存した応答で試す
+
+1. <a href="/examples/custom-sources/related.imonossource" download="related.imonossource">定義を保存</a>し、BirdSmith の「ファイルを読み込む」で `related.imonossource` を開きます。
+2. 「プレビュー」で「ローカル」を選び、下の表の URL と応答を登録します。メソッドはどちらも `GET` です。2 件目には「追加レスポンス」を使います。
+3. 「取得先」を「ホーム」にして実行し、「朝の海」が出ることを確認します。`page-1.json` で「朝の海」の `id` は `101` です。次の手順では iMons が使う `custom.sample_related-101` ではなく、サイト側の `101` を使います。
+4. 「取得先」を「他の動画」に切り替え、「動画 ID」に `101` を入力して実行します。「星空の湖」が 1 件表示されれば、作品 ID を専用 URL に渡せています。
+
+| 取得先の HTTPS URL | 保存する応答 |
+| --- | --- |
+| `https://clips.example/api/videos` | <a href="/examples/custom-sources/page-1.json" download>page-1.json</a> |
+| `https://clips.example/api/videos/101/related` | <a href="/examples/custom-sources/page-2.json" download>page-2.json</a> |
+
+<Screens steps={[
+  ['related-modes', '取得先を「他の動画」に切り替える', 41],
+  ['related-id', '動画 ID に 101 を入力する', 21],
+  ['related-next', '「星空の湖」が出れば成功', 63],
+]} />
+
+`clips.example` は架空のサイトです。CLI でも、同じ応答を使ってサイトに接続せずに試せます。
+
+```sh
+monos-source-cli test related.imonossource --endpoint relatedVideos --short-id 101 \
+  --fixture-request GET https://clips.example/api/videos/101/related page-2.json
+```
+
+## 実際のサイトで確かめる
+
+iMons の「接続テスト」で「他の動画」を選べるのは、専用 URL がある場合だけです。「テスト用の動画ID（shortId）」に実際の作品の ID を入れ、必要なら投稿者名も入力して「接続を試す」を押します。
+
+<Screens steps={[
+  ['related-picker', '「テストするフィード」で「他の動画」を選ぶ', 69],
+  ['short-id', 'サイトの動画 ID を入力する', 61],
+  ['related-result', '「星空の湖」の画像が 1 枚出た例', 69],
+]} />
+
+画面は撮影用のサイトで試した例です。投稿者別の一覧は「アカウント別の動画一覧」（BirdSmith では「アカウント」）で試します。「X の投稿者」は iMons で作品を開いて確認します。

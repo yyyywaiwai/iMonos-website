@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import { Code } from '@astrojs/starlight/components';
+import Screens from '@/components/SourceScreens.astro';
 import clips from '/public/examples/custom-sources/clips.imonossource?raw';
 
 カスタムソース 1 件の定義を UTF-8 の JSON オブジェクト 1 つにまとめます。ファイルの拡張子は `.imonossource` または `.json` です。
@@ -14,7 +15,7 @@ import clips from '/public/examples/custom-sources/clips.imonossource?raw';
 
 ## 必須項目
 
-定義の一番外側に [`schemaVersion`、`id`、`name`、`homepage`](/docs/custom-sources/keys#source) の 4 項目と、[表示する一覧](/docs/custom-sources/keys#feeds)を書きます。一覧は `home`、`ranking`、`search` のうち少なくとも 1 つが必要です。`account` や `urlLookup` だけでは登録できません。
+定義の一番外側に [`schemaVersion`、`id`、`name`、`homepage`](/docs/custom-sources/keys#source) の 4 項目と、[表示する一覧](/docs/custom-sources/keys#feeds)を書きます。一覧は `home`、`ranking`、`search` のうち少なくとも 1 つが必要です。`account`、`urlLookup`、`relatedVideos` だけでは登録できません。
 
 `home` の中には取得先の `request` と読み取り方の `parser` を並べます。どちらも必須です。
 
@@ -46,6 +47,31 @@ import clips from '/public/examples/custom-sources/clips.imonossource?raw';
 
 一覧の取得先と読み取り方をまとめた設定がエンドポイントです。ホームだけは `home` の直下に `request` と `parser` を置きます。検索の場合は `search.endpoint.request` と `search.endpoint.parser` です。
 
+<div class="source-tree not-content">
+  <strong><code>request</code> と <code>parser</code> を書く位置</strong>
+  <ul>
+    <li>
+      <span><code>home</code> ホーム</span>
+      <ul>
+        <li><code>request</code> 一覧の取得先</li>
+        <li><code>parser</code> 作品の読み取り方</li>
+      </ul>
+    </li>
+    <li>
+      <span><code>search</code> 検索</span>
+      <ul>
+        <li>
+          <code>endpoint</code>
+          <ul>
+            <li><code>request</code> 検索語の送信先</li>
+            <li><code>parser</code> 検索結果の読み取り方</li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+  </ul>
+</div>
+
 | 機能 | 設定の場所 | 入力 |
 | --- | --- | --- |
 | ホーム | `home` | なし |
@@ -53,8 +79,17 @@ import clips from '/public/examples/custom-sources/clips.imonossource?raw';
 | 検索 | `search.endpoint` | 検索語 `{{query}}` と選択肢 |
 | 投稿者の動画 | `account.endpoint` | 投稿者名 `{{username}}` |
 | URL や ID からの検索 | `urlLookup.endpoint` | 入力文字列 `{{input}}` |
+| 「他の動画」の専用 URL | `relatedVideos.endpoint` | 動画 ID `{{shortId}}` と、投稿者名があれば `{{username}}` |
 
 どの一覧でも、[エンドポイントに書けるキー](/docs/custom-sources/keys#pipelineEndpoint)は同じです。JSON を読む場合は `response`、次のページを取得する場合は `pagination` を、`request` や `parser` と同じ階層に加えます。
+
+[ビジュアルエディタ](/docs/custom-sources/form#ビジュアルエディタで調整する)を使えば、次の 3 つの画面でホームの設定を変更できます。
+
+<Screens steps={[
+  ['request', 'request：取得先の URL を指定する', 58],
+  ['parser', 'parser：作品 1 件の範囲を選ぶ', 58],
+  ['pages', 'pagination：ページ送りの方式を選ぶ', 51],
+]} />
 
 ### ランキングに期間を付ける
 
@@ -129,6 +164,19 @@ import clips from '/public/examples/custom-sources/clips.imonossource?raw';
 
 これも `fragments.listing` がある定義への追加例です。`urlLookup` は接続テストや CLI で試せます。定義に書いても、通常の「保存」タブに貼り付けた URL の処理先には自動で加わりません。
 
+### 動画詳細の「他の動画」を指定する
+
+`relatedVideos` を省くと、`account` と投稿者名がそろったときだけ、そのサイトの投稿者別一覧を使います。投稿者別一覧を残したまま「他の動画」を非表示にするには、定義の一番外側に次の 2 項目を指定します。
+
+```json
+{
+  "minEngineVersion": 12,
+  "relatedVideos": { "mode": "disabled" }
+}
+```
+
+作品ごとのおすすめを表示するには `mode` を `endpoint` にして、`relatedVideos.endpoint` に取得先と読み取り方を書きます。[取得方法の比較と専用 URL の定義例](/docs/custom-sources/related-videos)で、ほかのモードやテスト方法も確認できます。
+
 ## 共通部分を fragments にまとめる
 
 [`fragments`](/docs/custom-sources/keys#source.fragments) に JSON の値を置き、同じ定義から `{"$ref":"listing"}` のように参照します。エンジン 11 以上の機能です。
@@ -138,7 +186,7 @@ import clips from '/public/examples/custom-sources/clips.imonossource?raw';
 - 定義全体と、先頭の `id`、`schemaVersion`、`minEngineVersion` は参照にできません。別ファイルや URL も参照できません。
 - `fragments` があるときは POST の JSON 本文でも `$ref` を参照と解釈します。使っていない部分でも、未定義の参照や循環参照はエラーです。
 
-参照を含めた深さは 48、展開時の上限は 65,536 ノード、1 MiB です。未使用の値や置き換える前の値も数えます。展開した後に、各項目の型や通信先を検査します。参照を残して再編集したい場合は、iMons に渡す前に Builder の下書きも保存してください。
+参照を含めた深さは 48、展開時の上限は 65,536 ノード、1 MiB です。未使用の値や置き換える前の値も数えます。展開した後に、各項目の型や通信先を検査します。参照を残して再編集したい場合は、iMons に渡す前に BirdSmith の下書きも保存してください。
 
 ## 必要なエンジンを決める
 
@@ -156,9 +204,12 @@ import clips from '/public/examples/custom-sources/clips.imonossource?raw';
 | 9 | `jsonRecordList` の `optionalStringArray` |
 | 10 | `playback` の `webPage`・`sharedLink`、動画解決の `webViewMedia` |
 | 11 | `fragments`、`closedAnchorIndex`、`requireExactPageSize`、`itemHydration.when`、`videoResolver[].requires`、`isTextContentType`、`isXPostURL`、`urlQueryItem`、`jsonQuery`、カスタムソースの共有フォルダ、iMons の「Xで開く」で使う [`postURLResolver`](/docs/custom-sources/playback#元の投稿を-x-で開く) |
+| 12 | 「他の動画」の取得元を指定する [`relatedVideos`](/docs/custom-sources/keys#relatedVideos)（`account`・`endpoint`・`x`・`disabled`） |
 
 ## エディタで構造を検査する
 
 [定義形式 v2 の JSON Schema](/examples/custom-sources/source-definition.schema.json) を保存し、エディタの設定で定義ファイルに関連付けます。[ライセンス](/examples/custom-sources/LICENSE.txt)は MIT です。
 
-スキーマは項目の型や参照の書き方を調べるものです。カスタムソースだけに適用される制限、参照先の存在、展開後の内容、接続先の可否は Builder や iMons の「検証結果」でも確認してください。
+スキーマは項目の型や参照の書き方を調べるものです。たとえば `relatedVideos` にないキーを追加すると、スキーマではエラーになります。アプリでは警告だけでそのキーを読み飛ばすことがあるので、「定義は有効です」と表示されても警告を確認してください。
+
+カスタムソースだけに適用される制限、参照先の存在、展開後の内容、接続先の可否は BirdSmith や iMons の「検証結果」でも確認してください。

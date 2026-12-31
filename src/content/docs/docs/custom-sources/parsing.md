@@ -13,7 +13,20 @@ sidebar:
 | 作品 1 件ごとの値 | [`parser.fields`](/docs/custom-sources/keys#fields) | `{"id":{"path":"id"}}` |
 | 一覧全体に共通する値 | [`parser.rootFields`](/docs/custom-sources/keys#itemParser.rootFields) | `{"next":{"path":"nextCursor"}}` |
 
-`items` が `videos` なら、`fields` ではすでにその中の 1 件を見ています。作品の ID を読むパスは `videos.id` ではなく `id` です。
+`items` に `videos` を指定したら、`fields` には作品 1 件の中でのパスを書きます。作品の ID を読むパスは `videos.id` ではなく `id` です。
+
+<div class="source-tree not-content">
+  <strong>JSON のどこから読むか</strong>
+  <ul>
+    <li><code>videos</code> を <code>items</code> に指定
+      <ul>
+        <li>1 件目の <code>id</code> は 101、<code>title</code> は「朝の海」</li>
+        <li>2 件目の <code>id</code> は 102、<code>title</code> は「夕暮れの山」</li>
+      </ul>
+    </li>
+    <li><code>nextCursor</code> は一覧に 1 つ。作品の外にあるので、<code>rootFields</code> から読めます。</li>
+  </ul>
+</div>
 
 たとえば、作品のリンクの中に画像とタイトルがある場合は、リンクを 1 件として扱います。画像を起点にすると、画像のない作品が一覧から抜けてしまいます。
 
@@ -30,8 +43,8 @@ sidebar:
 | `directVideoURL` | MP4 や HLS など、動画への直接リンク。 |
 | `thumbnailURL` | 一覧に表示するサムネイル画像の URL。 |
 | `altText` | タイトルや説明文。 |
-| `shortId` | 作品 ID の短い表記。省略すると元の ID を使います。 |
-| `username` | 投稿者名。 |
+| `shortId` | [「他の動画」の専用 URL](/docs/custom-sources/related-videos) などで使う短縮 ID。省略すると、ソースの接頭辞を付ける前の `id` を使います。 |
+| `username` | 投稿者名。投稿者別の一覧や「他の動画」の取得に使います。 |
 | `tweetId` | X の投稿 ID。 |
 
 キーには半角英数字と `_` を使います。独自のキーも追加でき、[再生先を決めるとき](/docs/custom-sources/playback)に `item.キー名` で参照できます。
@@ -256,7 +269,7 @@ variants[?type=='video/mp4'] | maxBy(bitrate) | url
 | `op` | 判定 |
 | --- | --- |
 | `exists` | 空でない値があるか。`"0"` や `"false"` も真です。 |
-| `equals`／`eq`、`notEquals`／`ne`、`contains`、`in` | `value` と比較します。`in` だけは `values` の配列を使います。この 4 種類には `caseInsensitive: true` を指定できます。 |
+| `equals`／`eq`、`notEquals`／`ne`、`contains`、`in` | 比較する値は `value` に指定します。`in` だけは `values` に配列を指定します。この 4 種類はどれも `caseInsensitive: true` に対応しています。 |
 | `matches` | `pattern` の正規表現と一致するか。大小文字を区別しない場合は `(?i)` を付けます。 |
 | `gt`、`gte`、`lt`、`lte` | `value` と数値で比較します。順に「より大きい」「以上」「より小さい」「以下」です。 |
 | `and`、`or`、`not` | `and` と `or` は `conditions` の配列、`not` は `condition` 1 つを使います。 |

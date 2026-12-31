@@ -5,7 +5,7 @@ const cwd = new URL("../public/examples/custom-sources/", import.meta.url);
 const cli = process.env.MONOS_SOURCE_CLI || "monos-source-cli";
 const run = (...args) => JSON.parse(execFileSync(cli, args, { cwd, encoding: "utf8" }));
 
-for (const name of ["clips", "feed", "folders"]) {
+for (const name of ["clips", "feed", "related", "folders"]) {
   const result = run("validate", `${name}.imonossource`, "--origin", "custom", "--json");
   assert.equal(result.valid, true);
   assert.deepEqual(result.issues, []);
@@ -33,6 +33,13 @@ const last = test("feed", path + "&cursor=after-102", "page-2.json",
   ...search, "--cursor", first.page.next.value);
 assert.deepEqual(last.page.items.map((item) => item.altText), ["星空の湖"]);
 assert.equal(last.page.next, null);
+
+const home = test("related", "/api/videos", "page-1.json");
+const video = home.page.items[0];
+assert.equal(video.shortId, "101");
+const related = test("related", "/api/videos/101/related", "page-2.json",
+  "--endpoint", "relatedVideos", "--short-id", video.shortId);
+assert.deepEqual(related.page.items.map((item) => item.altText), ["星空の湖"]);
 
 const folders = test("folders", "/folders", "folders.json");
 assert.deepEqual(folders.resolvedPlayback, { mode: "sharedLink", host: "gofile.io" });

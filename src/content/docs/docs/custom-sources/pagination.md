@@ -145,6 +145,19 @@ sidebar:
 
 一覧で一部の作品にタイトルがないときは、その作品だけ詳細を取得できます。次は定義の一番外側に追加する例です。`when` にはエンジン 11 が必要です。
 
+<div class="source-tree not-content">
+  <strong>一覧にタイトル（<code>list.altText</code>）があるか</strong>
+  <ul>
+    <li><b>ある</b>　詳細を取得せず、一覧のタイトルを使う。</li>
+    <li><b>ない</b>　この作品だけ詳細ページを取得する。
+      <ul>
+        <li><code>title</code> が読めたら、作品にタイトルを補う。</li>
+        <li>通信に失敗したり、必須の <code>title</code> が読めなかったりしたら、一覧から外す。</li>
+      </ul>
+    </li>
+  </ul>
+</div>
+
 ```json
 {
   "itemHydration": {

@@ -1,6 +1,6 @@
 ---
 interface Props {
-  shots: { src: string; alt: string; width: number; height: number }[];
+  shots: { src: string; alt: string; width: number; height: number; pointAt?: number }[];
   /** The first screenshot of a step is above the fold and shouldn't lazy-load. */
   eager?: boolean;
 }
@@ -17,9 +17,11 @@ const { shots, eager = false } = Astro.props;
   ]}
 >
   {
-    shots.map(({ src, alt, width, height }) => (
+    shots.map(({ src, alt, width, height, pointAt }) => (
       <a
         href={src}
+        style={pointAt !== undefined ? `--point-at: ${pointAt}%` : undefined}
+        aria-label={pointAt !== undefined ? `画面を拡大：${alt}` : undefined}
         class="relative cursor-zoom-in snap-start rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <img
@@ -30,7 +32,9 @@ const { shots, eager = false } = Astro.props;
           loading={eager ? "eager" : "lazy"}
           class="w-full rounded-xl bg-card ring-1 ring-border"
         />
-        <span class="sr-only">を拡大表示</span>
+        {pointAt !== undefined
+          ? <span class="shot-caption" aria-hidden="true">{alt}</span>
+          : <span class="sr-only">を拡大表示</span>}
       </a>
     ))
   }

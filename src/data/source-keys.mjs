@@ -29,21 +29,22 @@ export const sections = [
           ["name", "文字列", "必須", "iMons で使うソースの表示名。前後の空白と改行を除いて 1〜60 文字です。"],
           ["homepage", "文字列", "必須", "サイトの公開 HTTPS URL。このホストには自動で接続を許可します。例：`\"https://clips.example\"`"],
           ["localizedNames", "辞書", "任意", "言語ごとの表示名。例：`{\"ja\":\"海の記録\",\"en\":\"Coast\"}`。該当する言語がなければ `name` を使います。"],
-          ["minEngineVersion", "整数", "条件付き", "動作に必要なエンジンの最低バージョン。使う機能の中で最も大きい番号を指定します。`fragments` を使うなら `11`、基本的な一覧だけなら省略できます。"],
+          ["minEngineVersion", "整数", "条件付き", "動作に必要なエンジンの最低バージョン。`fragments` には `11`、`relatedVideos` には `12` が必要です。両方使うなら大きい方の `12` を指定します。基本的な一覧だけなら省略できます。"],
           ["fragments", "辞書", "任意", "共通の設定を名前付きで最大 128 件まで置けます。エンジン 11 以上が必要です。", "reference"],
         ],
       },
       {
         id: "feeds",
-        title: "ホーム・ランキング・検索",
+        title: "ホーム・ランキング・検索・他の動画",
         guide: "definition#機能ごとに取得先を指定する",
-        note: "home・ranking・search のうち 1 つ以上が必要です。home には request と parser を直接書きます。ほかの 4 種類では endpoint の中に書きます。",
+        note: "home・ranking・search のうち 1 つ以上が必要です。request と parser はホームなら home の直下に、それ以外の一覧では endpoint の中に書きます。",
         keys: [
           ["home", "オブジェクト", "いずれか必須", "ホームの一覧。取得先は `home.request.url` です。`ranking`、`search` と合わせて 1 つ以上指定します。", "pipelineEndpoint"],
           ["ranking", "オブジェクト", "いずれか必須", "ランキングの一覧。期間などを選べます。取得先は `ranking.endpoint.request.url` です。", "ranking"],
           ["search", "オブジェクト", "いずれか必須", "キーワード検索。取得先は `search.endpoint.request.url` です。検索語は `{{query}}` で渡します。", "search"],
           ["account", "オブジェクト", "任意", "投稿者別の動画一覧。投稿者名は `{{username}}` で渡します。", "account"],
           ["urlLookup", "オブジェクト", "任意", "入力した投稿 URL や ID から作品を探します。「保存」タブの処理先には自動で追加されません。", "urlLookup"],
+          ["relatedVideos", "オブジェクト", "任意", "動画の詳細画面に表示する「他の動画」の取得元。指定にはエンジン 12 以上が必要です。省略すると `account` と投稿者名がある場合だけ、同じサイトの投稿者別一覧を使います。", "relatedVideos"],
         ],
       },
       {
@@ -96,7 +97,7 @@ export const sections = [
         title: "一覧の取得と読み取り",
         path: "home",
         guide: "definition#機能ごとに取得先を指定する",
-        note: "ランキング・検索・投稿者・URL 検索では、それぞれの endpoint の中に同じキーを書きます。例：search.endpoint.parser",
+        note: "ランキング・検索・投稿者・URL 検索と「他の動画」の専用 URL では、それぞれの endpoint の中に同じキーを書きます。例：search.endpoint.parser",
         keys: [
           ["request", "オブジェクト", "必須", "一覧の取得先と送信する内容。ホームなら `home.request.url` に URL を書きます。", "request"],
           response,
@@ -171,6 +172,16 @@ export const sections = [
         keys: [
           endpoint,
           ["input", "辞書", "任意", "入力文字列から値を取り出すルール。例：`clip` という名前で取り出すと `{{vars.clip}}` で使えます。", "fieldRule"],
+        ],
+      },
+      {
+        id: "relatedVideos",
+        title: "他の動画の取得元",
+        path: "relatedVideos",
+        guide: "related-videos",
+        keys: [
+          ["mode", "文字列", "必須", "`account` は同じサイトの投稿者別一覧を使うため、`account` の定義が必要です。`endpoint` は動画ごとの専用 URL を使います。`x` では X の投稿者名を外部サービスに送ります。`disabled` は非表示です。自動にするには `relatedVideos` ごと省きます。"],
+          ["endpoint", "オブジェクト", "条件付き", "`mode` が `endpoint` のときだけ指定し、その場合は必須です。現在の動画の `{{shortId}}` と、投稿者名があれば `{{username}}` を使えます。", "pipelineEndpoint"],
         ],
       },
     ],
@@ -367,9 +378,9 @@ export const sections = [
           ["directVideoURL", "抽出ルール", "いずれか必須", "動画の直接リンク。MP4 や HLS の URL を取り出します。例：`{\"path\":\"video\"}`", "fieldRule"],
           ["thumbnailURL", "抽出ルール", "任意", "一覧のサムネイル画像。例：`{\"selector\":\"img\",\"attr\":\"src\"}`。省略すると画像が表示されず、検証時に警告が出ます。", "fieldRule"],
           ["altText", "抽出ルール", "任意", "タイトルや説明文。例：`{\"path\":\"title\"}`", "fieldRule"],
-          ["username", "抽出ルール", "任意", "投稿者名。投稿者別の一覧や、名前の照合に使います。", "fieldRule"],
+          ["username", "抽出ルール", "任意", "投稿者別の一覧や「他の動画」に使う名前。`relatedVideos.mode` が `x` の場合は X のユーザー名を読み取ります。", "fieldRule"],
           ["tweetId", "抽出ルール", "任意", "X の投稿 ID。作品の ID や投稿の URL とは別の値です。", "fieldRule"],
-          ["shortId", "抽出ルール", "任意", "作品 ID の短い表記。省略するとサイト側の作品 ID を使います。", "fieldRule"],
+          ["shortId", "抽出ルール", "任意", "「他の動画」の専用 URL などに渡す短縮 ID。省略するとソースの接頭辞を付ける前の `id` を使います。", "fieldRule"],
         ],
       },
       {

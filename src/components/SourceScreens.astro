@@ -1,0 +1,69 @@
+---
+import ScreenshotGrid from "./ScreenshotGrid.astro";
+
+interface Props {
+  steps: [file: string, action: string, pointAtPercent: number][];
+  eager?: boolean;
+}
+
+const { steps, eager } = Astro.props;
+const screens = import.meta.glob<ImageMetadata>("../assets/sources/*.webp", {
+  eager: true,
+  import: "default",
+});
+const shots = steps.map(([file, alt, pointAt]) => {
+  const image = screens[`../assets/sources/${file}.webp`];
+  if (!image) throw new Error(`Missing guide screenshot: ${file}`);
+  if (!(pointAt >= 0 && pointAt <= 100)) throw new Error(`Invalid marker: ${file}`);
+  return { ...image, alt, pointAt };
+});
+---
+
+<div class="source-screens not-content">
+  <ScreenshotGrid {shots} {eager} />
+  <dialog aria-label="操作画面の拡大表示" data-pagefind-ignore>
+    <div aria-live="polite"></div>
+    <form method="dialog">
+      <button type="button">前へ</button>
+      <span></span>
+      <button type="button">次へ</button>
+      <button>閉じる</button>
+    </form>
+  </dialog>
+</div>
+
+<script>
+  for (const group of document.querySelectorAll(".source-screens")) {
+    const links = group.querySelectorAll("a");
+    const dialog = group.querySelector("dialog")!;
+    const [prev, next] = dialog.querySelectorAll("button");
+    let index = 0;
+
+    function show(i: number) {
+      index = (i + links.length) % links.length;
+      const image = links[index].querySelector("img")!.cloneNode() as HTMLImageElement;
+      image.loading = "eager";
+      dialog.querySelector("div")!.replaceChildren(image);
+      dialog.querySelector("span")!.textContent = `${index + 1} / ${links.length}`;
+    }
+
+    links.forEach((link, i) => {
+      link.setAttribute("aria-haspopup", "dialog");
+      link.addEventListener("click", (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        show(i);
+        dialog.showModal();
+      });
+    });
+    prev.onclick = () => show(index - 1);
+    next.onclick = () => show(index + 1);
+    dialog.onkeydown = (event) => {
+      if (event.key === "ArrowLeft") prev.click();
+      if (event.key === "ArrowRight") next.click();
+    };
+    dialog.onclick = (event) => {
+      if (event.target === dialog) dialog.close();
+    };
+  }
+</script>

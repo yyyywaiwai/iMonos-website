@@ -56,5 +56,7 @@ for (const entry of entries) {
 }
 assert.equal(find("id").length, 5);
 assert.deepEqual(find("search.endpoint.request.url"), find("home.request.url"));
+assert.deepEqual(find("relatedVideos.endpoint.request.url"), find("home.request.url"));
+assert.equal(find("relatedVideos.mode").length, 1);
 assert.deepEqual(find("home.prepareSteps[0].extract.edition.path"), find("home.parser.fields.id.path"));
 assert.deepEqual(find("home.request.unknownKey"), []);

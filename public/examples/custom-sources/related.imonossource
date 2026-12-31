@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 2,
+  "minEngineVersion": 12,
+  "id": "sample_related",
+  "name": "Sample Related",
+  "homepage": "https://clips.example",
+  "fragments": {
+    "listing": {
+      "request": { "url": "{{homepage}}/api/videos" },
+      "response": { "type": "json" },
+      "parser": {
+        "items": "videos",
+        "fields": {
+          "id": { "path": "id" },
+          "altText": { "path": "title" },
+          "thumbnailURL": { "path": "image" },
+          "directVideoURL": { "path": "video" }
+        }
+      }
+    }
+  },
+  "home": { "$ref": "listing" },
+  "relatedVideos": {
+    "mode": "endpoint",
+    "endpoint": {
+      "$ref": "listing",
+      "request": { "url": "{{homepage}}/api/videos/{{shortId|urlencode}}/related" }
+    }
+  }
+}

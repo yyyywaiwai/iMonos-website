@@ -4,6 +4,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import Container from "@/components/Container.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
+import overview from "@/assets/sources/overview.webp";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -24,8 +25,8 @@ const sources = [
 ];
 
 const guides = [
-  { slug: "builder", label: "Builder でサイトを開いて作る" },
-  { slug: "form", label: "iMons のフォームで作る" },
+  { slug: "builder", label: "BirdSmith で作る" },
+  { slug: "form", label: "iMons で作成・編集する" },
   { slug: "quickstart", label: "サンプルを使って JSON を書く" },
   { slug: "import", label: "受け取ったソースを取り込む" },
 ];
@@ -166,7 +167,7 @@ const sectionTitle = "text-[clamp(1.625rem,4vw,2.5rem)] leading-snug font-semibo
             いつも見るサイトを<br />iMons に追加
           </h2>
           <p class="mt-5 max-w-lg leading-8 text-muted-foreground">
-            iMonos Source Builder でサイトを開き、一覧から動画を 1 件選びます。Builder が同じ並びの動画を見つけて下書きを作るので、別の動画や次のページでも試してから iMons に取り込めます。
+            BirdSmith は iMons 用のソースを作るアプリです。ブラウザで動画の一覧を選ぶか、AI アシスタントにサイトの解析を頼んで下書きを作ります。ページ送りと本編の再生を試してから iMons に取り込み、検索や「他の動画」の設定を編集できます。
           </p>
           <ul class="mt-6 divide-y divide-border border-y border-border" role="list">
             {guides.map(({ label, slug }) => (
@@ -181,10 +182,10 @@ const sectionTitle = "text-[clamp(1.625rem,4vw,2.5rem)] leading-snug font-semibo
         </div>
         <div class="builder-screen md:col-start-1 md:row-start-1">
           <img
-            src="/res/app/builder-overview.png"
-            alt="Builder の「ソースの概要」。一覧のテスト、機能の追加、iMons への共有を選べる"
-            width="365"
-            height="795"
+            src={overview.src}
+            alt="BirdSmith の「ソースの概要」。一覧のテスト、機能の追加、iMons への共有を選べる"
+            width={overview.width}
+            height={overview.height}
             loading="lazy"
           />
         </div>

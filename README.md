@@ -44,9 +44,11 @@ public/             そのまま配信される静的ファイル（画像・_he
 
 [キー一覧](https://imonos-website.pages.dev/docs/custom-sources/keys)は `src/data/source-keys.mjs` で管理します。各行はキー名、型、必須になる条件、説明、子のグループ ID（任意）の順です。`path` は書く場所の例です。ホームと検索のように同じ構造を使う場合は、同じ子グループを指定してください。`npm run check` でキー名と必須項目を配布用の JSON Schema と照合します。
 
-定義と応答の例は `public/examples/custom-sources/` にあります。MDX はダウンロード用のファイルを `?raw` で読み込むので、例を直すとコード欄にも反映されます。サンプルの HTML はページとして配信しないよう `clips.txt` として置き、保存時に `clips.html` という名前を付けます。
+定義と応答の例は `public/examples/custom-sources/` にあります。MDX のコード欄に `?raw` で読み込むのは、ダウンロード用と同じファイルです。HTML の例はページとして配信しないように `clips.txt` で置き、ダウンロード時に `clips.html` という名前を付けます。
 
-`monos-source-cli` を使える環境では、次のコマンドで定義の検査と、保存済みの応答を使った一覧・ページ送り・再生先の確認ができます。外部サイトには接続しません。
+操作画面はサンプルデータで撮影し、個人情報が写っていないことを確認してから `src/assets/sources/` に WebP 形式で保存します。MDX では `SourceScreens.astro` の `steps` に `['overview', '「一覧を試す」を押す', 37.5]` のような配列を画面ごとに渡します。順に、拡張子を除いたファイル名、操作の説明、目印の位置（画像の上端からの割合を % で指定）です。
+
+エンジン 12 以降の `monos-source-cli` があれば、次のコマンドで定義を検査できます。一覧・ページ送り・再生先の確認には保存した応答を使うため、外部サイトには接続しません。「他の動画」のテストではホームで読み取った動画 ID を専用 URL に渡します。
 
 ```bash
 npm run check:examples

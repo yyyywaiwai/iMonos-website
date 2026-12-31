@@ -9,7 +9,7 @@
     "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{1,31}$"},
     "minEngineVersion": {
       "type": ["integer", "null"],
-      "description": "Minimum runtime feature level. The objectPresent() JSON-query stage requires 4 or later, JSON record-list optionalBoolean requires 7 or later, url, stringArray or nullOrMissing require 8 or later, optionalStringArray requires 9 or later, custom playback requires 10, and fragments, response predicates, urlQueryItem, jsonQuery, closedAnchorIndex, requireExactPageSize, conditional hydration and custom shared folders require 11. The engine validates query syntax and the feature gate; this schema does not parse query strings or infer stages from quoted keys and regex literals."
+      "description": "Minimum runtime feature level. The objectPresent() JSON-query stage requires 4 or later, JSON record-list optionalBoolean requires 7 or later, url, stringArray or nullOrMissing require 8 or later, optionalStringArray requires 9 or later, custom playback requires 10, and fragments, response predicates, urlQueryItem, jsonQuery, closedAnchorIndex, requireExactPageSize, conditional hydration and custom shared folders require 11. Explicit relatedVideos settings require 12. The engine validates query syntax and the feature gate; this schema does not parse query strings or infer stages from quoted keys and regex literals."
     },
     "fragments": {
       "type": "object",
@@ -48,6 +48,7 @@
       "search": {"anyOf": [{"$ref": "#/else/properties/search"}, {"$ref": "#/$defs/containsReference"}]},
       "account": {"anyOf": [{"$ref": "#/else/properties/account"}, {"$ref": "#/$defs/containsReference"}]},
       "urlLookup": {"anyOf": [{"$ref": "#/else/properties/urlLookup"}, {"$ref": "#/$defs/containsReference"}]},
+      "relatedVideos": {"anyOf": [{"$ref": "#/else/properties/relatedVideos"}, {"$ref": "#/$defs/containsReference"}]},
       "itemHydration": {"anyOf": [{"$ref": "#/else/properties/itemHydration"}, {"$ref": "#/$defs/containsReference"}]},
       "playback": {"anyOf": [{"$ref": "#/else/properties/playback"}, {"$ref": "#/$defs/scalarReference"}]},
       "videoResolver": {"anyOf": [{"$ref": "#/else/properties/videoResolver"}, {"$ref": "#/$defs/containsReference"}]},
@@ -138,6 +139,18 @@
           "input": {"type": ["object", "null"], "additionalProperties": {"$ref": "#/$defs/fieldRule"}}
         }
       },
+      "relatedVideos": {
+        "type": ["object", "null"],
+        "additionalProperties": false,
+        "required": ["mode"],
+        "properties": {
+          "mode": {"enum": ["x", "account", "endpoint", "disabled"]},
+          "endpoint": {"anyOf": [{"$ref": "#/$defs/pipelineEndpoint"}, {"type": "null"}]}
+        },
+        "if": {"properties": {"mode": {"const": "endpoint"}}},
+        "then": {"required": ["endpoint"], "properties": {"endpoint": {"type": "object"}}},
+        "else": {"properties": {"endpoint": {"type": "null"}}}
+      },
       "itemHydration": {
         "$ref": "#/$defs/recordListRequiresRawRequest",
         "type": ["object", "null"],
@@ -174,6 +187,15 @@
     {"required": ["search"], "properties": {"search": {"type": "object"}}}
   ],
   "allOf": [
+    {
+      "if": {"required": ["relatedVideos"], "properties": {"relatedVideos": {"type": "object"}}},
+      "then": {
+        "required": ["minEngineVersion"],
+        "properties": {"minEngineVersion": {"type": "integer", "minimum": 12}},
+        "if": {"properties": {"relatedVideos": {"required": ["mode"], "properties": {"mode": {"const": "account"}}}}},
+        "then": {"required": ["account"], "properties": {"account": {"type": "object"}}}
+      }
+    },
     {
       "if": {"required": ["presentation"], "properties": {"presentation": {"const": "sharedFolder"}}},
       "then": {

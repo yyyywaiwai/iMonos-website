@@ -1,11 +1,12 @@
 ---
 title: Linkex・Gofile の共有リンクから保存する
-description: iMons の「保存」タブで共有リンクを開き、動画を選んでダウンロードする手順と、カスタムソースでフォルダを開くための設定例です。
+description: iMons で共有リンクをお気に入りに登録する方法、動画を選んでダウンロードする手順、カスタムソースでフォルダを開くための設定例です。
 sidebar:
   label: 共有リンクから保存
 ---
 
 import { Code } from '@astrojs/starlight/components';
+import Screens from '@/components/SourceScreens.astro';
 import definition from '/public/examples/custom-sources/folders.imonossource?raw';
 import response from '/public/examples/custom-sources/folders.json?raw';
 
@@ -20,6 +21,12 @@ Linkex を使う場合は、先に「設定」で「外部サービスと翻訳�
 3. 一覧で動画をプレビューします。最初は全件が選ばれているので、一部だけ保存する場合は「全解除」を押してから必要な動画を選びます。
 4. 選択した件数を確認し、「ダウンロード」を押します。
 
+<Screens steps={[
+  ['save', '「DL済み」で右上の「＋」を押す', 9.5],
+  ['paste', '共有リンクを貼り付け「動画を選択」を押す', 58],
+  ['one', '11 件のうち 1 件だけを選んだ例', 91.5],
+]} />
+
 | サービス | 共有リンクの形式 |
 | --- | --- |
 | Linkex | `https://linkex.io/d/ID` または `https://linkex.io/f/ID`。`www.linkex.io` と `l2e.click` でも同じパスを使えます。 |
@@ -28,6 +35,18 @@ Linkex を使う場合は、先に「設定」で「外部サービスと翻訳�
 `ID` は実際の共有リンクに含まれるフォルダの識別子です。リンクが期限切れの場合や、閲覧が制限されている場合は一覧を取得できないことがあります。
 
 どちらのサービスでも、MP4、MOV、M4V、WebM、MKV が動画の一覧に入ります。Gofile では AVI も対象です。一覧に表示されても、映像や音声の形式によっては端末で再生できない場合があります。
+
+## 共有リンクをお気に入りに追加する
+
+「保存」→「お気に入り」でフィルムのアイコン（お気に入り動画）を選びます。「＋」を押し、共有リンクを貼り付けて「追加」を押します。表示中のカテゴリに登録されるのは、フォルダへのリンク 1 件です。動画はダウンロードせず、リンクを開いたときに最新の一覧を取得します。
+
+<Screens steps={[
+  ['favorite-url', 'リンクを入力して「追加」を押す', 58],
+  ['favorite-list', '追加したフォルダを開く', 35],
+  ['favorite-detail', 'フォルダの中の動画を確認する', 45],
+]} />
+
+Linkex の子フォルダで一覧を右にスワイプすると、1 つ上の階層に戻ります。詳細画面を閉じるまでは、フォルダごとにスクロール位置が残ります。
 
 ## カスタムソースから共有フォルダを開く
 

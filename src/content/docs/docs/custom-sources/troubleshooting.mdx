@@ -5,9 +5,11 @@ sidebar:
   label: 困ったときは
 ---
 
+import Screens from '@/components/SourceScreens.astro';
+
 最初に、**登録・一覧の取得・次のページ・再生のどこまで進めたか**を確かめます。たとえば作品名と画像が正しく並ぶなら、一覧の読み取り方を変える前に、選んだ作品のリンク先を調べます。
 
-このガイドの `clips.example` は架空のサイトです。サンプルは [Builder のローカルプレビュー](/docs/custom-sources/quickstart)か、付属の HTML・JSON を指定したコマンドで試してください。実際の動画や画像は配信していません。
+このガイドの `clips.example` は架空のサイトです。サンプルは [BirdSmith のローカルプレビュー](/docs/custom-sources/quickstart)か、付属の HTML・JSON を指定したコマンドで試してください。実際の動画や画像は配信していません。
 
 以下の英字の診断名はエンジンや CLI での表記です。iMons の診断情報では、たとえば `missingVariables` は `definition`、`invalidResponse` は `response`、`rendererUnavailable` は `rendering` と表示されます。
 
@@ -17,9 +19,10 @@ sidebar:
 
 | 症状や診断名 | 確認する箇所 |
 | --- | --- |
-| ファイルを選べない | 拡張子が `.imonossource` または `.json` か確認します。`.imonosdraft` は Builder で開き、ソースファイルとして書き出します。 |
-| `decode`、`unknownKey` | [キー一覧](/docs/custom-sources/keys)でキーのつづり、書く場所、値の型を調べます。引用符や末尾の余分なカンマも確認します。未知のキーは警告だけで読み飛ばされることがあります。 |
-| `noFeed` | `home`、`ranking`、`search` のうち少なくとも 1 つを定義します。`account` や `urlLookup` だけでは足りません。 |
+| ファイルを選べない | 拡張子が `.imonossource` または `.json` か確認します。`.imonosdraft` は BirdSmith で開き、ソースファイルとして書き出します。 |
+| `decode`、`unknownKey` | [キー一覧](/docs/custom-sources/keys)でキーのつづり、書く場所、値の型を調べます。引用符や末尾の余分なカンマも確認してください。未知のキーは警告だけで読み飛ばされることがあります。 |
+| `noFeed` | `home`、`ranking`、`search` のうち少なくとも 1 つを定義します。`account`、`urlLookup`、`relatedVideos` だけでは足りません。 |
+| `relatedVideos` | `mode` が `account` ならルートに `account` が必要です。`relatedVideos.endpoint` を書くのは `mode` が `endpoint` のときだけです。 |
 | `engineVersion` | `schemaVersion` は `2` のまま、[使う機能に必要なバージョン](/docs/custom-sources/definition#必要なエンジンを決める)を `minEngineVersion` に指定します。古いアプリでは、数字だけ下げても新しい機能は使えません。 |
 | 同じ ID のソースを更新できない | 登録済みの `homepage` と末尾の `/` まで一致するか確認します。別のソースなら新しい ID を付けます。 |
 | 登録したのに候補にない | 「設定」の「コンテンツソース」で有効にします。検索だけを用意したソースはホームには出ません。 |
@@ -31,11 +34,18 @@ sidebar:
 - **通信先が許可範囲外**（`blockedRequest`）：一覧だけでなく、画像、転送先、動画のホストを調べます。意図した接続先だけを [`allowedHosts` に追加](/docs/custom-sources/requests)します。
 - **値がない**（`missingVariables`）：初回から `{{cursor}}` を URL 本体に書いていないか、事前に取得する `vars.*` の値があるかを確認します。初回に不要なパラメーターは `request.query` に移します。
 - **応答を読み取れない**（`invalidResponse`）：JSON の代わりにログイン画面が返っていないか調べます。JSON なら配列の位置、真偽値と文字列の違い、`requires` の判定を確認します。
-- **描画できない**（`rendererUnavailable`）：CLI の実通信ではブラウザの描画を試せません。描画済みの HTML を保存して読み取り方を確かめ、描画そのものは Builder や iMons で試します。
+- **描画できない**（`rendererUnavailable`）：CLI の実通信ではブラウザの描画を試せません。描画済みの HTML を保存して読み取り方を確かめ、描画そのものは BirdSmith や iMons で試します。
 
-Builder でログインや年齢確認を済ませても、その状態は iMons には移りません。サイトで確認が必要なら、登録済みのソースで「サイト別Cookie管理」から「ブラウザでログイン / 確認」を開き、手続きを済ませてから再度試します。
+BirdSmith でログインや年齢確認を済ませても、その状態は iMons には移りません。iMons のホームで絞り込みを解除しても一覧が空なら、「サイトを確認」を押し、サイト上で必要な確認を済ませて「完了」を押します。ボタンがないときは、登録済みのソースで「サイト別Cookie管理」→「ブラウザでログイン / 確認」を開きます。
 
 ## 一覧に作品が出ない
+
+「定義は有効です」と表示されても、一覧を読み取れるとは限りません。たとえば [HTML のサンプル](/docs/custom-sources/quickstart)で `article.post` を探すと、該当する要素がないので 0 件になります。実際のクラス名に合わせて `article.clip` に直すと、2 件とも見つかります。
+
+<Screens steps={[
+  ['no-items', '0 件なら一覧の HTML と指定を比べる', 61.5],
+  ['results', '同じページで指定を直した結果', 60],
+]} />
 
 CLI の結果がある場合、`page.rawItemCount` と `page.itemCount` を比べると、どこで作品が消えたかが分かります。
 
@@ -57,9 +67,17 @@ iMons の通常の接続テストでは詳細の補完を省きます。詳細�
 
 ## 一覧は出るが本編を再生できない
 
-1. Builder の「プレビュー」で作品を選びます。直接再生なら「再生先を調べる」、サイトで再生する場合は「詳細ページで再生を試す」を押します。`noVideoURL` なら `directVideoURL` か `videoResolver` の読み取り方を見直します。
+1. BirdSmith の「プレビュー」で作品を選びます。直接再生なら「再生先を調べる」、サイトで再生する場合は「詳細ページで再生を試す」を押します。`noVideoURL` なら `directVideoURL` か `videoResolver` の読み取り方を見直します。
 2. 動画の URL が見つかったら、本編かどうかを確認します。短い予告しか流れない場合は、どの要素の `src` を選んだか、直接リンクを先に採用していないかを調べます。
 3. ほかの作品でも再現するか試します。サイトのプレーヤーで操作が必要な場合は[サイト上での再生](/docs/custom-sources/playback#サイトのプレーヤーや共有先で再生する)を選びます。
+
+## 「他の動画」が表示されない
+
+まず「ソースの詳細」で[「他の動画の取得元」](/docs/custom-sources/related-videos)を確かめます。
+
+- **自動・このサイトの投稿者**：`account` の定義と、開いた作品の `username` が必要です。ホームでは表示されて検索では出ない場合、検索結果からも投稿者名を読み取れているか確認します。
+- **専用 URL**：接続テストの「他の動画」に、元の作品の `shortId` を入れます。保存済みの動画に短縮 ID の記録がない場合は、保存 ID や URL から推測せず非表示になります。
+- **X の投稿者**：X の有効なユーザー名が必要です。サイト独自の ID は使えません。iMons の接続テストでは試せないため、作品を開いて確かめます。
 
 ## 共有リンクから保存できない
 

@@ -6,12 +6,15 @@ sidebar:
 ---
 
 import { Code } from '@astrojs/starlight/components';
+import Screens from '@/components/SourceScreens.astro';
+import sea from '@/assets/sources/101.png';
+import mountain from '@/assets/sources/102.png';
 import definition from '/public/examples/custom-sources/clips.imonossource?raw';
 import response from '/public/examples/custom-sources/clips.txt?raw';
 
 「朝の海」と「夕暮れの山」を iMons のホームに並べる定義を書いてみましょう。今回は一覧のリンクが直接 MP4 を指すので、詳細ページを開く必要はありません。
 
-次の 2 つのファイルを同じフォルダに保存して、Builder の「ローカル」で試します。`clips.example` は架空のサイトです。「ライブ」や iMons の接続テストでアクセスしても一覧は取得できません。
+次の 2 つのファイルを同じフォルダに保存して、BirdSmith の「ローカル」で試します。`clips.example` は架空のサイトです。「ライブ」や iMons の接続テストでアクセスしても一覧は取得できません。
 
 - <a href="/examples/custom-sources/clips.imonossource" download="clips.imonossource">定義ファイルを保存する（clips.imonossource）</a>
 - <a href="/examples/custom-sources/clips.txt" download="clips.html">一覧の HTML を保存する（clips.html）</a>
@@ -19,6 +22,22 @@ import response from '/public/examples/custom-sources/clips.txt?raw';
 ## 1. 作品 1 件の範囲を決める
 
 一覧ページの HTML では、作品ごとに `<article class="clip">` が繰り返されています。両方に共通する `article.clip` を指定すると、2 件をまとめて選べます。
+
+<figure class="clip-map not-content">
+  <figcaption>点線の枠が `article.clip` の範囲です。枠の中から画像とリンクを 1 組ずつ読み取ります。</figcaption>
+  <div>
+    <code>{'data-id="101"'}</code>
+    <img src={sea.src} width={sea.width} height={sea.height} alt="朝の海のサムネイルの例" />
+    <strong>朝の海</strong>
+    <code>/media/101.mp4</code>
+  </div>
+  <div>
+    <code>{'data-id="102"'}</code>
+    <img src={mountain.src} width={mountain.width} height={mountain.height} alt="夕暮れの山のサムネイルの例" />
+    <strong>夕暮れの山</strong>
+    <code>/media/102.mp4</code>
+  </div>
+</figure>
 
 <Code code={response} lang="html" title="clips.html" />
 
@@ -43,12 +62,23 @@ import response from '/public/examples/custom-sources/clips.txt?raw';
 
 `selector` を省いた場合の読み取り先は、今選んでいる要素自身です。`attr` を省くと要素の文字を読みます。この例では同じリンクから、`altText` には「朝の海」、`directVideoURL` には `href` の値を取り出しています。
 
-## 3. Builder で 2 件の結果を確かめる
+## 3. BirdSmith で 2 件の結果を確かめる
 
-1. Builder の「プロジェクト」で「ファイルを読み込む」を押し、`clips.imonossource` を選びます。
+<Screens steps={[
+  ['file', '「ファイルを読み込む」を選ぶ', 68],
+  ['clips-code', '定義を開いて「プレビュー」へ進む', 94],
+]} />
+
+1. BirdSmith の「プロジェクト」で「ファイルを読み込む」を押し、`clips.imonossource` を選びます。
 2. 「プレビュー」で「ローカル」を選びます。メソッドは `GET`、「取得先の HTTPS URL」は `https://clips.example/videos` にします。
 3. 「レスポンスを選択」で `clips.html` を指定し、「実行」を押します。ファイルが `clips.txt` として保存された場合は、先に拡張子を `.html` に変えます。
 4. 「朝の海」と「夕暮れの山」の 2 件が並んだら、先頭の作品で「再生先を調べる」を押します。
+
+<Screens steps={[
+  ['clips-response', 'clips.html と取得先の URL を確認する', 56],
+  ['clips-result', '「朝の海」の再生先を調べる', 50],
+  ['clips-video', 'MP4 の URL を確認する', 45],
+]} />
 
 先頭の動画 URL は `https://clips.example/media/101.mp4` です。`/media/101.mp4` のような相対 URL は取得したページを基準に補います。この例で確認できるのは URL までです。サンプルに画像や動画のファイルは含まれません。
 

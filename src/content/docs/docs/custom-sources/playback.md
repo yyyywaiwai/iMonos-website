@@ -22,6 +22,19 @@ sidebar:
 
 通常の動画ソースで `videoResolver` を省くと、iMons は一覧の `directVideoURL` を使います。詳細ページから探す方法も使う場合は、定義の一番外側に次の設定を追加します。
 
+<div class="source-tree not-content">
+  <strong>この例で再生先を決める順番</strong>
+  <ul>
+    <li><code>directField</code> で直接リンクが見つかったら、その URL で再生する。</li>
+    <li>見つからなければ、<code>httpExtract</code> で詳細を取得する。
+      <ul>
+        <li>詳細の JSON から <code>media.url</code> を読み取る。</li>
+        <li>相対 URL なら、詳細ページを基準に絶対 URL に変える。</li>
+      </ul>
+    </li>
+  </ul>
+</div>
+
 ```json
 {
   "videoResolver": [

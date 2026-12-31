@@ -1,30 +1,37 @@
 ---
 title: カスタムコンテンツソース
-description: iMons に動画サイトを追加する方法。Builder で作品を選んで作る手順と、HTML や JSON から一覧を作る定義ファイルの書き方を紹介します。
+description: iMons に動画サイトを追加する方法。BirdSmith のブラウザや AI、iMons のフォームで作る手順と、定義ファイルの書き方を紹介します。
 sidebar:
   label: はじめに
 ---
 
 import { LinkCard } from '@astrojs/starlight/components';
+import Screens from '@/components/SourceScreens.astro';
 
-いつも見ているサイトの動画を iMons のホームに並べられます。カスタムコンテンツソースの定義には、どのページを開き、どこから作品名や動画のリンクを読み取るかを書きます。
+いつも見ているサイトの動画を iMons のホームに並べたり、キーワードで検索したりできます。どのページから作品名や動画のリンクを読み取るかをまとめたものが、カスタムコンテンツソースの定義ファイルです。
 
 定義ファイル（`.imonossource` または `.json`）を受け取ったら、[iMons に取り込む手順](/docs/custom-sources/import)から始めてください。
 
-Linkex や Gofile の[共有リンクから動画をダウンロードする](/docs/custom-sources/shared-folders)だけなら、ソースの登録は不要です。「保存」タブにリンクを貼り付けてください。
+<Screens eager steps={[
+  ['site', 'BirdSmith で動画の一覧を探す', 87.5],
+  ['overview', '下書きを試して iMons に渡す', 37.5],
+  ['review', 'iMons で通信先を確認する', 74],
+]} />
 
-JSON のどこに何を書くか迷ったら、[定義ファイルのキー一覧](/docs/custom-sources/keys)でキー名や用途を検索してください。
+緑の三角が操作や確認の目印です。画像を選ぶと拡大でき、「前へ」「次へ」で画面を見比べられます。
+
+Linkex や Gofile の[共有リンクから動画をダウンロードする](/docs/custom-sources/shared-folders)だけなら、ソースの登録は不要です。「保存」タブにリンクを貼り付けてください。
 
 ## 作り方を選ぶ
 
 <LinkCard
-  title="ブラウザで作品を選んで作る"
-  description="サイトを開いて、一覧に並ぶ動画を 1 件選びます。Builder で別の作品や次のページも試せます。"
+  title="BirdSmith で作る"
+  description="ブラウザで動画の一覧を自動で探すか、AI アシスタントに解析を頼みます。ページ送りや動画の再生を試してから iMons に渡せます。"
   href="/docs/custom-sources/builder"
 />
 <LinkCard
-  title="iMons のフォームに入力する"
-  description="一覧の URL と、作品ごとの ID や詳細リンクの場所が分かる場合は、iMons だけでホームを作れます。"
+  title="iMons で作成・編集する"
+  description="一覧の URL と作品 ID、詳細リンクの場所をフォームに入力します。ビジュアルエディタで検索やページ送りも設定できます。"
   href="/docs/custom-sources/form"
 />
 <LinkCard
@@ -33,18 +40,28 @@ JSON のどこに何を書くか迷ったら、[定義ファイルのキー一�
   href="/docs/custom-sources/quickstart"
 />
 
+## 作ったソースを調整する
+
+- [検索やランキングを追加する](/docs/custom-sources/builder#検索やランキングを追加する)ときは、BirdSmith で同じサイトの検索結果や人気順の一覧を開きます。
+- 動画の詳細画面に同じ投稿者の作品や動画ごとのおすすめを並べるには、[「他の動画」の取得元](/docs/custom-sources/related-videos)を選びます。iMons と BirdSmith のどちらからでも設定できます。
+- JSON で編集するときは、[定義ファイルのキー一覧](/docs/custom-sources/keys)でキー名や用途を検索できます。
+
 ## 一覧から再生までの流れ
 
 たとえば、海や山の映像を集めたサイトで「朝の海」という動画を開くとします。
 
-1. `request` に書いた URL から一覧を取得します。ホームなら新着、検索ならキーワードに合う作品が並びます。
-2. `parser` で作品ごとに繰り返し現れる部分を選び、1 件ずつ読み取ります。「朝の海」の ID は `101`、画像は `/images/101.jpg` です。
-3. 一覧に動画そのものへのリンクがあれば、`directVideoURL` に入れます。リンク先が作品の紹介ページなら、[そのページから動画の URL を探します](/docs/custom-sources/playback)。
+<ol class="source-flow not-content" role="list" aria-label="一覧の取得から再生までの流れ">
+  <li><small>request</small><strong>一覧を取得</strong><code>GET /videos</code></li>
+  <li><small>parser</small><strong>「朝の海」を読み取る</strong><code>id: <b>101</b></code></li>
+  <li><small>directVideoURL</small><strong>動画を再生</strong><code>/media/<b>101</b>.mp4</code></li>
+</ol>
+
+一覧から直接 MP4 のリンクを読み取れれば、そのまま再生できます。リンク先が作品の紹介ページなら、[そのページから動画の URL を探します](/docs/custom-sources/playback)。
 
 ホームの一覧ができたら、[検索とページ送りを加えた例](/docs/custom-sources/feed)で、検索語や次のページの指定が URL にどう入るかを確認できます。
 
 ## 定義の形式と対応バージョン
 
-このガイドでは定義形式 v2、エンジン 11 の仕様を説明します。`schemaVersion` は `2` のままです。`minEngineVersion` には、[使いたい機能に必要なエンジンの最低バージョン](/docs/custom-sources/definition#必要なエンジンを決める)を指定します。
+このガイドは定義形式 v2、エンジン 12 に対応しています。`schemaVersion` は `2` のままです。「他の動画」の取得元を `relatedVideos` で指定する場合は `minEngineVersion` を `12` にします。既存の定義は一律に書き換えず、[使う機能に必要なバージョン](/docs/custom-sources/definition#必要なエンジンを決める)を指定してください。
 
 「設定」に「カスタムコンテンツソース」が見当たらないときは、使っている iMons がこの機能に対応しているか確認してください。

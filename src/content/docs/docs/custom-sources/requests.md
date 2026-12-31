@@ -7,6 +7,12 @@ description: 取得先の URL、変数、GET・POST、許可するホスト、�
 
 次は検索の例です。送りたい検索語を `request.query` に、受け取るデータの形式を `response.type` に指定しています。
 
+<ol class="source-flow not-content" role="list" aria-label="検索語を送って一覧を受け取る流れ">
+  <li><small>iMons の検索欄</small><strong>検索語を入力</strong><code><b>sea</b></code></li>
+  <li><small>request</small><strong>サイトに送信</strong><code>/api/videos?q=<b>sea</b></code></li>
+  <li><small>response</small><strong>JSON を受け取る</strong><code>type: json</code></li>
+</ol>
+
 ```json
 {
   "request": {
@@ -75,6 +81,7 @@ description: 取得先の URL、変数、GET・POST、許可するホスト、�
 | --- | --- |
 | 共通 | `homepage`、`origin`、`host`、`source.id`、`source.name`、`locale.language` |
 | 機能ごとの入力 | `query`、`username`、`input`、`options.グループ名` |
+| [「他の動画」の専用 URL](/docs/custom-sources/related-videos) | `shortId` は必須、`username` は任意です。現在の作品の値を `item.` なしで参照します。 |
 | ページ送り | `page`、`pageToken`、`offset`、`cursor`、`limit`、`pageSize`。使える変数は[方式](/docs/custom-sources/pagination)によって異なります。 |
 | 事前取得の後 | `vars.名前` |
 | 応答を受け取った後 | `response.url`（転送後の URL）、`response.status`、`response.body`（前処理前の本文）、`response.header.content-type` など |
@@ -83,6 +90,8 @@ description: 取得先の URL、変数、GET・POST、許可するホスト、�
 | 動画や投稿のリンクを決めるとき | 共通の変数と `item.名前`。一覧の `vars` や `root` は引き継ぎません。 |
 
 元の作品 ID を動画や投稿の URL のパスに入れる例が `{{item.rawId|urlencode}}` です。ほかに `trim`、`lower`、`upper`、`json` があり、`{{username|trim|lower}}` のように複数の変換を順に適用できます。
+
+`relatedVideos.endpoint` の入力は、UTF-8 で `shortId` が 1〜4,096 バイト、`username` が 1〜256 バイトです。空白だけの値や制御文字を含む値は使えません。たとえば `/videos/{{shortId|urlencode}}/related` と指定します。`shortId` を使わない定義には `unusedInput` の警告が出ます。
 
 クエリとフォームの値は自動でエンコードされます。JSON 本文の文字列も自動でエスケープされるため、重ねて変換する必要はありません。
 
@@ -174,7 +183,7 @@ JSON の外側に別の記述がある場合は [`response.preprocess`](/docs/cu
 
 `waitForSelector` にはブラウザの `querySelector` で使える CSS を指定します。
 
-実行するのはサイト自身のスクリプトです。定義に JavaScript を書いて実行する仕組みはありません。描画は Builder や iMons で試してください。描画後の HTML を保存しておけば、CLI でも読み取り方を確かめられます。
+実行するのはサイト自身のスクリプトです。定義に JavaScript を書いて実行する仕組みはありません。描画は BirdSmith や iMons で試してください。描画後の HTML を保存しておけば、CLI でも読み取り方を確かめられます。
 
 ## ログインと Cookie
 

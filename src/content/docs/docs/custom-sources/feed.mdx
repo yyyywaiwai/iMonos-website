@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import { Code, Tabs, TabItem } from '@astrojs/starlight/components';
+import Screens from '@/components/SourceScreens.astro';
 import definition from '/public/examples/custom-sources/feed.imonossource?raw';
 import first from '/public/examples/custom-sources/page-1.json?raw';
 import second from '/public/examples/custom-sources/page-2.json?raw';
@@ -13,6 +14,12 @@ import second from '/public/examples/custom-sources/page-2.json?raw';
 サイトが一覧を JSON で返す場合は、作品の配列と、続きの取得に使う値を探します。この例では `videos` が配列です。次のページの開始位置を示す文字列を**カーソル**と呼び、ここでは `nextCursor` に入っています。
 
 ## 1 ページ目と 2 ページ目を比べる
+
+<ol class="source-flow not-content" role="list" aria-label="カーソルを受け渡す流れ">
+  <li><small>1 ページ目の応答</small><strong>朝の海・夕暮れの山</strong><code>nextCursor: <b>after-102</b></code></li>
+  <li><small>次のリクエスト</small><strong>続きの位置を渡す</strong><code>?cursor=<b>after-102</b></code></li>
+  <li><small>2 ページ目の応答</small><strong>星空の湖</strong><code>nextCursor: <b>null</b></code></li>
+</ol>
 
 <Tabs>
   <TabItem label="1 ページ目">
@@ -23,11 +30,11 @@ import second from '/public/examples/custom-sources/page-2.json?raw';
   </TabItem>
 </Tabs>
 
-最初の 2 件を読み終えたら、`after-102` を次のリクエストの `cursor` に渡します。2 ページ目には「星空の湖」が 1 件あります。`nextCursor` が `null` なので、ここで終わりです。
+`after-102` はサイトが発行した文字列です。末尾の数字を増やしたり、最後の作品 ID から作ったりせず、そのまま次のリクエストの `cursor` に渡します。2 ページ目では `nextCursor` が `null` になるので、ここで終わりです。
 
 ## ホームと検索で同じ読み取り方を使う
 
-ホームと検索で変わるのは、検索語 `q` を送るかどうかです。応答の読み方とページ送りは `fragments.listing` にまとめ、`home` と `search.endpoint` から `$ref` で参照します。`fragments` を使うので `minEngineVersion` は `11` です。
+この例では検索するときだけ `q` に検索語を入れて送ります。応答の読み方とページ送りは `fragments.listing` にまとめ、`home` と `search.endpoint` から `$ref` で参照します。`fragments` を使うので `minEngineVersion` は `11` です。
 
 <Code code={definition} lang="json" title="feed.imonossource" />
 
@@ -39,20 +46,31 @@ import second from '/public/examples/custom-sources/page-2.json?raw';
 
 ## 保存した応答で試す
 
-次のファイルを保存します。`clips.example` は架空のサイトなので、Builder の「ローカル」で試してください。
+次のファイルを保存します。`clips.example` は架空のサイトなので、BirdSmith の「ローカル」で試してください。
 
 - <a href="/examples/custom-sources/feed.imonossource" download="feed.imonossource">ホームと検索の定義（feed.imonossource）</a>
 - <a href="/examples/custom-sources/page-1.json" download>1 ページ目の応答（page-1.json）</a>
 - <a href="/examples/custom-sources/page-2.json" download>2 ページ目の応答（page-2.json）</a>
 
-`feed.imonossource` を Builder に読み込みます。「プレビュー」で「ローカル」を選び、最初のレスポンスと「追加レスポンス」に次の組み合わせを登録します。メソッドはどちらも `GET` です。
+`feed.imonossource` を BirdSmith に読み込みます。「プレビュー」で「ローカル」を選び、最初のレスポンスと「追加レスポンス」に次の組み合わせを登録します。メソッドはどちらも `GET` です。
 
 | ファイル | 取得 URL |
 | --- | --- |
 | `page-1.json` | `https://clips.example/api/videos` |
 | `page-2.json` | `https://clips.example/api/videos?cursor=after-102` |
 
-ホームで「実行」を押し、2 件が表示されたら「次ページ」を押します。「星空の湖」が出れば、最初の応答からカーソルを取り出し、次の URL に渡せています。
+<Screens steps={[
+  ['feed-response', '最初の応答に page-1.json を選ぶ', 44],
+  ['feed-add', '2 ページ目の URL とファイルを追加する', 76.5],
+  ['feed-added', '追加した URL の末尾を確認する', 50],
+]} />
+
+「レスポンスを追加」を押したら、「取得先」を「ホーム」にして「実行」を押します。1 ページ目は「朝の海」と「夕暮れの山」の 2 件です。「次ページ」を押して「星空の湖」が出れば、最初の応答からカーソルを取り出し、次の URL に渡せています。
+
+<Screens steps={[
+  ['feed-result', '2 件の下にある「次ページ」を押す', 87],
+  ['feed-next', '「星空の湖」だけが出れば成功', 63],
+]} />
 
 検索も試すには、検索語に `sea` を入れ、同じファイルを次の URL に割り当てます。
 
@@ -61,7 +79,7 @@ https://clips.example/api/videos?q=sea
 https://clips.example/api/videos?q=sea&cursor=after-102
 ```
 
-Builder が保存済みの応答を使うのは、メソッドと URL 全体が一致したときだけです。URL のクエリも照合します。この例では同じファイルを返すので、検索語を送れても一覧の中身は変わりません。検索結果の絞り込みは実際のサイトで別の語を使って確かめます。
+BirdSmith が保存済みの応答を使うのは、メソッドと URL 全体が一致したときだけです。URL のクエリも照合します。この例では同じファイルを返すので、検索語を送れても一覧の中身は変わりません。検索結果の絞り込みは実際のサイトで別の語を使って確かめます。
 
 ## CLI でカーソルを確かめる
 
