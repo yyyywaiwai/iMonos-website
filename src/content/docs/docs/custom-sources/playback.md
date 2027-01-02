@@ -1,6 +1,6 @@
 ---
 title: 動画の再生先を指定する
-description: 動画の直接リンク、詳細ページの HTML・JSON、転送先、ブラウザでの再生、共有フォルダを使い分けます。X の元の投稿を開く設定も紹介します。
+description: 動画の直接リンク、詳細ページ、転送先、埋め込みプレイヤーから再生先を探す方法と、MP4 や HLS を保存できる条件を紹介します。
 sidebar:
   label: 再生先と元の投稿
 ---
@@ -15,6 +15,7 @@ sidebar:
 | 動画の URL を含む HTML や JSON | `videoResolver` の `httpExtract` で読み取ります。 |
 | 動画の URL に転送するリンク | `httpRedirectCapture` で転送先を調べます。 |
 | 描画後に動画の URL が現れるページ | `webViewRenderExtract` または `webViewMedia` を使います。 |
+| 別のページのプレイヤーを埋め込んだ作品詳細 | `webViewMedia` に [`embeddedPlayer`](#埋め込みプレイヤーから探す) を追加します。 |
 | サイトのプレーヤーで操作するページ | `playback` を `webPage` にします。 |
 | Linkex や Gofile の共有ページ | [共有リンクと共有フォルダの違い](/docs/custom-sources/shared-folders)を確認します。 |
 
@@ -65,6 +66,8 @@ sidebar:
 ```
 
 `src` が `video` 自身にある場合は `selector` を `"video"` にします。候補が複数ある場合は、[属性や条件で選ぶ方法](/docs/custom-sources/parsing)で本編を絞ります。
+
+一覧に投稿者名がない場合は、[同じ詳細ページから投稿者名も読み取る](/docs/custom-sources/related-videos#詳細ページから投稿者名を読み取る)と、作品を開いたときにその投稿者の動画を表示できます。
 
 ### 再生時に参照できる値
 
@@ -135,9 +138,66 @@ sidebar:
 }
 ```
 
-- `request` は GET です。`mediaHost` は許可したホスト名 1 つに限り、ワイルドカードや動画ごとの URL は書きません。
+- `request` は GET です。`mediaHost` には許可した配信元を 1 つ指定します。動画ごとの URL は書きません。
 - 対象は公開 HTTPS URL で、拡張子は `mp4`、`m3u8`、`m4v`、`mov` です。パスに `preview`、`trailer`、`sample` が含まれるものは除きます。
 - `playback` は指定しません。このステップに `field`、`response`、`redirect`、`extract`、`requires` は使えません。
+
+### 配信元が切り替わる場合
+
+動画によって配信元が `a.cdn.example.net`、`b.cdn.example.net` などに切り替わる場合は、エンジン 13 以上で次のように書けます。
+
+```json
+{
+  "minEngineVersion": 13,
+  "allowedHosts": ["*.cdn.example.net"],
+  "videoResolver": [{
+    "type": "webViewMedia",
+    "request": { "url": "{{item.detailURL}}" },
+    "mediaHost": "*.cdn.example.net"
+  }]
+}
+```
+
+`allowedHosts` は接続の許可、`mediaHost` は動画を探す条件です。`mediaHost` の範囲は許可した範囲と同じか、それより狭くします。上の例で `mediaHost` だけを `a.cdn.example.net` に絞っても、そのホストの許可に `*.` を使っているため、エンジン 13 以上が必要です。
+
+転送先から探す `httpRedirectCapture` でも、エンジン 13 以上なら `"redirect": { "hosts": ["*.cdn.example.net"] }` と書けます。画像や API の接続を許可するために `allowedHosts` だけで `*.` を使う場合は、13 に上げる必要はありません。配信元に参照元を送るには、別途 [`mediaOriginHost`](/docs/custom-sources/requests#配信元に参照元を送る) を指定します。
+
+### 埋め込みプレイヤーから探す
+
+詳細ページの `iframe` 内で動画を読み込む場合は、`webViewMedia` に [`embeddedPlayer`](/docs/custom-sources/keys#embeddedPlayer) を追加します。省略すると、埋め込み先までは調べません。
+
+たとえば `player.clips.example` のプレイヤーが `media.clips.example` から動画を読み込む場合は、次のように指定します。
+
+```json
+{
+  "minEngineVersion": 16,
+  "allowedHosts": ["player.clips.example", "media.clips.example"],
+  "videoResolver": [{
+    "type": "webViewMedia",
+    "request": { "url": "{{item.detailURL}}" },
+    "mediaHost": "media.clips.example",
+    "embeddedPlayer": {
+      "frameHosts": ["player.clips.example"]
+    }
+  }]
+}
+```
+
+- `frameHosts` は埋め込み先です。途中で別のホストを経由する場合は、経由先から順に、重複しないホスト名を 1〜6 件並べます。**最後のホストのプレイヤー**から動画を探します。各ホストは個別に許可してください。`*.clips.example` のような一括指定は使えません。
+- `mediaHost` は動画ファイルの配信元です。プレイヤーのホストを許可しても、別の配信元への接続は許可されません。
+
+詳細ページで配信元を切り替える必要がある場合だけ、`embeddedPlayer` の中に次の 2 項目を追加します。たとえば `<button class="server" data-source="2">HD</button>` を選ぶ設定です。
+
+```json
+{
+  "sourceSelector": "button.server[data-source]",
+  "sourceLabel": "HD"
+}
+```
+
+対象は `data-*` 属性のある切り替えボタンやタブです。CSS セレクターと表示名の両方に一致するものが画面上に 1 つだけあるときに選択します。フォームの送信、外部リンクへの移動、再生ボタンの操作は行いません。
+
+埋め込み先の自動読み込みにログイン用の Cookie は渡しません。保存した HTML から外部のプレイヤーは開かないため、[BirdSmith のライブプレビュー](/docs/custom-sources/builder#予告ではなく本編が再生されるか確かめる)で本編を確認してください。
 
 ## サイトのプレーヤーや共有先で再生する
 
@@ -154,11 +214,26 @@ sidebar:
 }
 ```
 
-### ダウンロードもできるようにするには
+## ダウンロードもできるようにするには
 
-通常の動画ソースでは MP4 を保存できます。`.m3u8` は HLS のストリーミング再生用で、MP4 としては保存できません。`webPage` と `sharedLink` は再生用です。
+iMons で直接再生できる MP4 や、暗号化されていないオンデマンドの HLS（`.m3u8`）なら、ソースに保存用の設定を追加する必要はありません。個別ダウンロードと一括ダウンロードの両方に対応しています。HLS の場合は映像と音声を 1 本の MP4 にまとめます。
 
-Linkex や Gofile のフォルダから動画を選んで保存する場合は、`playback` の代わりに `"presentation": "sharedFolder"` と `folderDriver` を指定します。詳しくは[ダウンロードに対応した定義例](/docs/custom-sources/shared-folders)を参照してください。
+- HLS のマスタープレイリストに複数の画質がある場合は、帯域幅が最大の映像を選びます。音声が別なら既定の音声を使います。
+- 対応するのは MPEG-TS（H.264/AAC）と分割 MP4 です。映像と音声のプレイリストには配信の終わりを示す `#EXT-X-ENDLIST` が必要です。ライブ配信中のもの、暗号化や DRM のあるもの、途中に欠落や不連続な区間があるものは保存できません。
+- 子プレイリスト、初期化データ、映像・音声の断片、転送先も[接続を許可したホスト](/docs/custom-sources/requests#接続先を指定する)に限ります。リモートに保存する場合も、端末内で MP4 にまとめるための空き容量が必要です。
+
+[URL 検索のサンプル](/docs/custom-sources/url-lookup#サンプルで試す)で MP4 と HLS の保存を試せます。
+
+「設定」→「パフォーマンス」では、同時に保存する動画の本数と、1 本の取得に使う接続数を別々に調整できます。
+
+| 設定 | 範囲（初期値） | 使い方 |
+| --- | --- | --- |
+| 同時にダウンロードする本数 | 1〜5 本（3 本） | 複数の動画をまとめて保存するときに、同時に進める本数を決めます。 |
+| 動画1本あたりの最大接続数 | 1〜16（4） | 対応する配信元から 1 本の動画を分割して取得します。HLS では映像・音声の各トラックにこの上限を使います。1 にすると分割した部分を順に取得します。 |
+
+接続数の変更は次のダウンロードから反映されます。端末や配信元の負荷を抑えたいときは、接続数を減らしてください。
+
+`webPage` と `sharedLink` は再生専用です。Linkex や Gofile のフォルダから動画を選んで保存する場合は、`playback` の代わりに `"presentation": "sharedFolder"` と `folderDriver` を指定します。詳しくは[ダウンロードに対応した定義例](/docs/custom-sources/shared-folders)を参照してください。
 
 ## 元の投稿を X で開く
 

@@ -38,11 +38,34 @@ description: 取得先の URL、変数、GET・POST、許可するホスト、�
 }
 ```
 
-[`allowedHosts`](/docs/custom-sources/keys#network.allowedHosts) にはホスト名だけを書きます。`https://`、パス、ポート、変数は含めません。`*.clips.example` はサブドメインに一致しますが、`clips.example` 自体には一致しません。共有フォルダと `webViewMedia` には具体的なホスト名が必要です。
+[`allowedHosts`](/docs/custom-sources/keys#network.allowedHosts) にはホスト名だけを書きます。`https://`、パス、ポート、変数は含めません。`*.clips.example` はサブドメインに一致しますが、`clips.example` 自体には一致しません。`*` は先頭の `*.` としてだけ使えます。共有フォルダと[プレイヤーの埋め込み先](/docs/custom-sources/playback#埋め込みプレイヤーから探す)には具体的なホスト名が必要です。
 
 追加したホストは画像だけでなく、ほかのリクエストでも使えます。実際に必要なホストだけを指定してください。一覧、詳細ページ、リダイレクト先、抽出した画像や動画の URL も確認の対象です。
 
 カスタムソースの接続先は公開 HTTPS サイトに限ります。通常のリクエストには IP アドレスを直接書かず、公開ホスト名を指定します。端末内やプライベートネットワークのアドレス、ユーザー名やパスワードを埋め込んだ URL は使えません。
+
+### 配信元に参照元を送る
+
+サイトとは別の配信元（CDN）が画像や動画を返すときに参照元を必要とする場合は、定義の一番外側に [`mediaOriginHost`](/docs/custom-sources/keys#network.mediaOriginHost) を指定します。エンジン 14 以上のカスタムソースで使えます。
+
+```json
+{
+  "minEngineVersion": 14,
+  "allowedHosts": ["img.example.net", "*.cdn.example.net"],
+  "mediaOriginHost": "*.cdn.example.net"
+}
+```
+
+たとえば `homepage` が `https://clips.example/archive/` なら、`a.cdn.example.net` に送る `Referer` は `https://clips.example/` です。パスやクエリは送りません。`img.example.net` への接続も許可していますが、こちらにはこの設定で参照元を送りません。
+
+| 指定 | 役割 |
+| --- | --- |
+| `allowedHosts` | ソース全体で接続を許可するホストを追加します。 |
+| [`embeddedPlayer.frameHosts`](/docs/custom-sources/keys#embeddedPlayer.frameHosts) | 許可したホストのうち、プレイヤーの埋め込み先と経由先を指定します。 |
+| [`videoResolver[].mediaHost`](/docs/custom-sources/playback#配信元が切り替わる場合) | ブラウザの通信から動画を探すときに、配信元を絞ります。 |
+| `mediaOriginHost` | 許可した範囲内で、参照元と一覧の `User-Agent` を送るホスト名かパターンを 1 つ指定します。Cookie の送信範囲は変わりません。 |
+
+対象は iMons と BirdSmith のサムネイル取得・直接再生と、iMons のダウンロードです。Cookie に対応する `User-Agent` があればそちらを優先します。ダウンロードでは URL ごとに送信先を判定しますが、再生中は HLS の子プレイリストや動画の断片、転送先にも同じヘッダーが送られることがあります。
 
 ## GET と POST
 
@@ -77,13 +100,15 @@ description: 取得先の URL、変数、GET・POST、許可するホスト、�
 
 `{{名前}}` を使うと、その場所で参照できる値を差し込めます。たとえば `homepage` が `https://clips.example/archive/` なら、`{{homepage}}` は `https://clips.example/archive`、`{{origin}}` は `https://clips.example` です。
 
+iMons と BirdSmith の対応する入力欄では、[「変数」から候補を選んで挿入](/docs/custom-sources/form#テンプレートに変数を入れる)できます。
+
 | 使う場面 | 変数 |
 | --- | --- |
 | 共通 | `homepage`、`origin`、`host`、`source.id`、`source.name`、`locale.language` |
 | 機能ごとの入力 | `query`、`username`、`input`、`options.グループ名` |
 | [「他の動画」の専用 URL](/docs/custom-sources/related-videos) | `shortId` は必須、`username` は任意です。現在の作品の値を `item.` なしで参照します。 |
 | ページ送り | `page`、`pageToken`、`offset`、`cursor`、`limit`、`pageSize`。使える変数は[方式](/docs/custom-sources/pagination)によって異なります。 |
-| 事前取得の後 | `vars.名前` |
+| [URL 検索](/docs/custom-sources/url-lookup)の入力から取り出した値・事前取得の結果 | `vars.名前`。たとえば `urlLookup.input.clip` で取り出した値は `{{vars.clip}}` です。 |
 | 応答を受け取った後 | `response.url`（転送後の URL）、`response.status`、`response.body`（前処理前の本文）、`response.header.content-type` など |
 | 一覧の解析 | 応答全体の `root.名前` と作品ごとの `item.名前` |
 | 詳細の補完 | `item.名前` と補完前の `list.名前`。一覧の `root` は引き継ぎません。 |
@@ -97,7 +122,7 @@ description: 取得先の URL、変数、GET・POST、許可するホスト、�
 
 ### 変数に値がない場合
 
-たとえば最初のページで `cursor` が未指定の場合、`query` に `"value":"{{cursor}}"` と書くとパラメーター自体を省きます。`"value":"{{cursor?}}"` と書くと空文字になるので、`cursor=` を送ります。
+たとえば最初のページで `cursor` が未指定の場合、`query` に `"value":"{{cursor}}"` と書くとパラメーター自体を省きます。`"value":"{{cursor?}}"` と書くと空文字になるので、`cursor=` を送ります。[次ページの URL をたどる方式](/docs/custom-sources/pagination#次ページの-url-をたどる)では、`{{cursor}}` は使えません。
 
 `headers` やフォームも、必要な値がなければその組を省きます。一方、`request.url` や `rawText` の必須変数が欠けると `missingVariables` エラーになります。`?` を付けても、別の機能でしか使えない変数が使えるようにはなりません。
 
@@ -173,7 +198,7 @@ JSON の外側に別の記述がある場合は [`response.preprocess`](/docs/cu
 }
 ```
 
-この例では、最初の `article.clip` が現れてから 300 ミリ秒待って HTML を読みます。待ち時間には次の 3 種類があります。
+この例では最初の `article.clip` が現れてから 300 ミリ秒待って HTML を読みます。待ち時間には次の 3 種類があります。
 
 | 書く場所 | 待つ対象 |
 | --- | --- |
@@ -187,7 +212,7 @@ JSON の外側に別の記述がある場合は [`response.preprocess`](/docs/cu
 
 ## ログインと Cookie
 
-`defaultCookiePolicy` には `disabled`（使わない）、`session`（セッション中）、`persistent`（継続して保存）のいずれかを指定します。`attachCookiesToMedia` は動画への Cookie の送信に関する指定です。いずれもホームページのサイトに対する既定値で、利用者のサイト別設定が優先されます。Cookie の保存期間は、アプリ全体で設定した期間が上限です。
+`defaultCookiePolicy` には `disabled`（使わない）、`session`（セッション中）、`persistent`（継続して保存）のいずれかを指定します。`attachCookiesToMedia` は動画への Cookie の送信に関する指定です。いずれもホームページのサイトに対する既定値で、利用者のサイト別設定が優先されます。Cookie の保存期間はアプリ全体で設定した期間が上限です。
 
 [`auth.loginURL`](/docs/custom-sources/keys#auth) はログイン画面、`auth.requiredCookies` は必要な Cookie の名前、`auth.hint` は説明です。iMons のサイト別設定から開くログイン画面は、ホームページと同じ HTTPS ホスト・ポートで、クエリやフラグメントのない URL にします。省略時はそのサイトの `/` を開きます。
 

@@ -1,6 +1,6 @@
 ---
 title: カスタムコンテンツソース
-description: iMons に動画サイトを追加する方法。BirdSmith のブラウザや AI、iMons のフォームで作る手順と、定義ファイルの書き方を紹介します。
+description: iMons に動画サイトを追加して、一覧や投稿の URL から動画を探して保存する方法。BirdSmith や iMons でソースを作る手順と、定義ファイルの書き方を紹介します。
 sidebar:
   label: はじめに
 ---
@@ -10,7 +10,7 @@ import Screens from '@/components/SourceScreens.astro';
 
 いつも見ているサイトの動画を iMons のホームに並べたり、キーワードで検索したりできます。どのページから作品名や動画のリンクを読み取るかをまとめたものが、カスタムコンテンツソースの定義ファイルです。
 
-定義ファイル（`.imonossource` または `.json`）を受け取ったら、[iMons に取り込む手順](/docs/custom-sources/import)から始めてください。
+[公式コンテンツソース](/#sources)にあるサイトは、定義ファイルを取り込まずに使えます。定義ファイル（`.imonossource` または `.json`）を受け取ったら、[iMons に取り込む手順](/docs/custom-sources/import)から始めてください。
 
 <Screens eager steps={[
   ['site', 'BirdSmith で動画の一覧を探す', 87.5],
@@ -20,7 +20,10 @@ import Screens from '@/components/SourceScreens.astro';
 
 緑の三角が操作や確認の目印です。画像を選ぶと拡大でき、「前へ」「次へ」で画面を見比べられます。
 
-Linkex や Gofile の[共有リンクから動画をダウンロードする](/docs/custom-sources/shared-folders)だけなら、ソースの登録は不要です。「保存」タブにリンクを貼り付けてください。
+## 手元の URL から動画を保存する
+
+- 動画サイトの投稿や一覧：[「ソースを選んで開く」](/docs/custom-sources/url-lookup)で、貼り付けた URL に対応するソースを選びます。ホームに一覧を追加せず、URL からの保存だけに使うソースも作れます。
+- Linkex・Gofile の共有リンク：[「動画を選択」](/docs/custom-sources/shared-folders)でフォルダを開きます。カスタムソースの登録は不要です。
 
 ## 作り方を選ぶ
 
@@ -61,12 +64,18 @@ Linkex や Gofile の[共有リンクから動画をダウンロードする](/d
   <li><small>directVideoURL</small><strong>動画を再生</strong><code>/media/<b>101</b>.mp4</code></li>
 </ol>
 
-一覧から直接 MP4 のリンクを読み取れれば、そのまま再生できます。リンク先が作品の紹介ページなら、[そのページから動画の URL を探します](/docs/custom-sources/playback)。
+一覧から MP4 や HLS の直接リンクを読み取れれば、そのまま再生できます。リンク先が作品の紹介ページなら、[そのページから動画の URL を探します](/docs/custom-sources/playback)。MP4 のほか、条件を満たす HLS の動画も [MP4 として保存](/docs/custom-sources/playback#ダウンロードもできるようにするには)できます。
 
 ホームの一覧ができたら、[検索とページ送りを加えた例](/docs/custom-sources/feed)で、検索語や次のページの指定が URL にどう入るかを確認できます。
 
 ## 定義の形式と対応バージョン
 
-このガイドは定義形式 v2、エンジン 12 に対応しています。`schemaVersion` は `2` のままです。「他の動画」の取得元を `relatedVideos` で指定する場合は `minEngineVersion` を `12` にします。既存の定義は一律に書き換えず、[使う機能に必要なバージョン](/docs/custom-sources/definition#必要なエンジンを決める)を指定してください。
+このガイドは**定義形式 v2、エンジン 16** に対応しています。`schemaVersion` は `2` のままです。次の機能を使うときは `minEngineVersion` に `16` を指定します。
+
+- [「次へ」のリンクをそのままたどる](/docs/custom-sources/pagination#次ページの-url-をたどる)
+- [埋め込みプレイヤーから動画を探す](/docs/custom-sources/playback#埋め込みプレイヤーから探す)
+- [再生先と一緒に投稿者名を読み取る](/docs/custom-sources/related-videos#詳細ページから投稿者名を読み取る)
+
+これらを使わない場合、既存の定義の `minEngineVersion` を引き上げる必要はありません。URL 検索専用のソースには 15 以上が必要ですが、既存の一覧に URL 検索を加えるだけなら 15 未満でも使えます。[機能ごとの最低バージョン](/docs/custom-sources/definition#必要なエンジンを決める)を確認してください。
 
 「設定」に「カスタムコンテンツソース」が見当たらないときは、使っている iMons がこの機能に対応しているか確認してください。

@@ -9,7 +9,7 @@
     "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{1,31}$"},
     "minEngineVersion": {
       "type": ["integer", "null"],
-      "description": "Minimum runtime feature level. The objectPresent() JSON-query stage requires 4 or later, JSON record-list optionalBoolean requires 7 or later, url, stringArray or nullOrMissing require 8 or later, optionalStringArray requires 9 or later, custom playback requires 10, and fragments, response predicates, urlQueryItem, jsonQuery, closedAnchorIndex, requireExactPageSize, conditional hydration and custom shared folders require 11. Explicit relatedVideos settings require 12. The engine validates query syntax and the feature gate; this schema does not parse query strings or infer stages from quoted keys and regex literals."
+      "description": "Minimum runtime feature level. The objectPresent() JSON-query stage requires 4 or later, JSON record-list optionalBoolean requires 7 or later, url, stringArray or nullOrMissing require 8 or later, optionalStringArray requires 9 or later, custom playback requires 10, and fragments, response predicates, urlQueryItem, jsonQuery, closedAnchorIndex, requireExactPageSize, conditional hydration and custom shared folders require 11. Explicit relatedVideos settings require 12, wildcards for webViewMedia host matching or redirect.hosts require 13, mediaOriginHost requires 14, urlLookup without home, ranking or search requires 15, and followNextLink, embeddedPlayer or videoResolver[].username require 16. The engine validates query syntax and the feature gate; this schema does not parse query strings or infer stages from quoted keys and regex literals."
     },
     "fragments": {
       "type": "object",
@@ -39,6 +39,7 @@
       "defaultCookiePolicy": {"anyOf": [{"$ref": "#/else/properties/defaultCookiePolicy"}, {"$ref": "#/$defs/scalarReference"}]},
       "attachCookiesToMedia": {"anyOf": [{"$ref": "#/else/properties/attachCookiesToMedia"}, {"$ref": "#/$defs/scalarReference"}]},
       "allowedHosts": {"anyOf": [{"$ref": "#/else/properties/allowedHosts"}, {"$ref": "#/$defs/containsReference"}]},
+      "mediaOriginHost": {"anyOf": [{"$ref": "#/else/properties/mediaOriginHost"}, {"$ref": "#/$defs/scalarReference"}]},
       "cloudflare": {"anyOf": [{"$ref": "#/else/properties/cloudflare"}, {"$ref": "#/$defs/containsReference"}]},
       "auth": {"anyOf": [{"$ref": "#/else/properties/auth"}, {"$ref": "#/$defs/containsReference"}]},
       "availability": {"anyOf": [{"$ref": "#/else/properties/availability"}, {"$ref": "#/$defs/containsReference"}]},
@@ -71,6 +72,10 @@
       "defaultCookiePolicy": {"enum": ["disabled", "session", "persistent", null]},
       "attachCookiesToMedia": {"type": ["boolean", "null"]},
       "allowedHosts": {"type": ["array", "null"], "items": {"type": "string"}},
+      "mediaOriginHost": {
+        "type": ["string", "null"], "minLength": 1,
+        "description": "Allowed media host or subdomain pattern to receive the homepage origin as Referer and the listing User-Agent. Custom sources only."
+      },
       "cloudflare": {"anyOf": [{"$ref": "#/$defs/cloudflare"}, {"type": "null"}]},
       "auth": {
         "type": ["object", "null"],
@@ -184,9 +189,61 @@
   "anyOf": [
     {"required": ["home"], "properties": {"home": {"type": "object"}}},
     {"required": ["ranking"], "properties": {"ranking": {"type": "object"}}},
-    {"required": ["search"], "properties": {"search": {"type": "object"}}}
+    {"required": ["search"], "properties": {"search": {"type": "object"}}},
+    {
+      "required": ["urlLookup", "minEngineVersion"],
+      "properties": {
+        "urlLookup": {"type": "object"},
+        "minEngineVersion": {"type": "integer", "minimum": 15}
+      }
+    }
   ],
   "allOf": [
+    {
+      "if": {"not": {"required": ["minEngineVersion"], "properties": {"minEngineVersion": {"type": "integer", "minimum": 16}}}},
+      "then": {
+        "properties": {
+          "home": {"$ref": "#/$defs/withoutNextLink"},
+          "videoResolver": {"items": {"properties": {"embeddedPlayer": {"type": "null"}}}}
+        },
+        "patternProperties": {
+          "^(ranking|search|account|relatedVideos|urlLookup)$": {"properties": {"endpoint": {"$ref": "#/$defs/withoutNextLink"}}}
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["videoResolver"],
+        "properties": {
+          "videoResolver": {"type": "array", "contains": {
+            "type": "object", "required": ["username"], "properties": {"username": {"not": {"type": "null"}}}
+          }}
+        }
+      },
+      "then": {
+        "required": ["minEngineVersion", "account"],
+        "properties": {"minEngineVersion": {"type": "integer", "minimum": 16}, "account": {"type": "object"}}
+      }
+    },
+    {
+      "if": {"required": ["mediaOriginHost"], "properties": {"mediaOriginHost": {"not": {"type": "null"}}}},
+      "then": {"required": ["minEngineVersion"], "properties": {"minEngineVersion": {"type": "integer", "minimum": 14}}}
+    },
+    {
+      "if": {"not": {"required": ["minEngineVersion"], "properties": {"minEngineVersion": {"type": "integer", "minimum": 13}}}},
+      "then": {
+        "properties": {
+          "videoResolver": {
+            "items": {
+              "properties": {
+                "mediaHost": {"pattern": "^[^*]*$"},
+                "redirect": {"properties": {"hosts": {"items": {"pattern": "^[^*]*$"}}}}
+              }
+            }
+          }
+        }
+      }
+    },
     {
       "if": {"required": ["relatedVideos"], "properties": {"relatedVideos": {"type": "object"}}},
       "then": {
@@ -312,6 +369,9 @@
     },
     "withoutWebViewMedia": {
       "items": {"properties": {"type": {"not": {"const": "webViewMedia"}}}}
+    },
+    "withoutNextLink": {
+      "properties": {"pagination": {"properties": {"followNextLink": {"not": {"const": true}}}}}
     },
     "withoutClosedAnchorIndex": {
       "properties": {"closedAnchorIndex": {"type": "null"}},
@@ -682,6 +742,12 @@
     },
     "pipelineEndpoint": {
       "$ref": "#/$defs/recordListRequiresRawRequest",
+      "allOf": [{
+        "if": {"required": ["pagination"], "properties": {"pagination": {
+          "type": "object", "required": ["followNextLink"], "properties": {"followNextLink": {"const": true}}
+        }}},
+        "then": {"properties": {"request": {"properties": {"method": {"pattern": "^[Gg][Ee][Tt]$"}, "body": {"type": "null"}}}}}
+      }],
       "if": {
         "required": ["response"],
         "properties": {"response": {"type": "object", "required": ["type"], "properties": {"type": {"enum": ["json", "text"]}}}}
@@ -790,12 +856,17 @@
         "pageSize": {"type": ["integer", "null"], "minimum": 1, "maximum": 1000},
         "start": {"type": ["integer", "null"], "minimum": 0},
         "requireExactPageSize": {"type": ["boolean", "null"]},
+        "followNextLink": {"type": ["boolean", "null"], "description": "Engine 16: follow same-origin GET links from nextExtractor instead of interpolating a cursor."},
         "countBasis": {"enum": ["raw", "parsed", null]},
         "nextExtractor": {"anyOf": [{"$ref": "#/$defs/fieldRule"}, {"type": "null"}]},
         "hasMoreExtractor": {"anyOf": [{"$ref": "#/$defs/fieldRule"}, {"type": "null"}]},
         "totalExtractor": {"anyOf": [{"$ref": "#/$defs/fieldRule"}, {"type": "null"}]}
       },
       "allOf": [
+        {
+          "if": {"required": ["followNextLink"], "properties": {"followNextLink": {"const": true}}},
+          "then": {"properties": {"type": {"const": "cursor"}}}
+        },
         {
           "if": {"required": ["requireExactPageSize"], "properties": {"requireExactPageSize": {"type": "boolean"}}},
           "then": {"required": ["pageSize"], "properties": {"type": {"enum": ["page", "offset"]}, "pageSize": {"type": "integer"}}}
@@ -820,6 +891,19 @@
         }
       ]
     },
+    "embeddedPlayer": {
+      "type": "object", "additionalProperties": false, "required": ["frameHosts"],
+      "properties": {
+        "frameHosts": {
+          "type": "array", "minItems": 1, "maxItems": 6, "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^[a-z0-9.-]+$"},
+          "description": "Exact allowed HTTPS hosts. Only the last frame host can supply video."
+        },
+        "sourceSelector": {"type": "string", "minLength": 1, "maxLength": 256},
+        "sourceLabel": {"type": "string", "minLength": 1, "maxLength": 256}
+      },
+      "dependentRequired": {"sourceSelector": ["sourceLabel"], "sourceLabel": ["sourceSelector"]}
+    },
     "videoResolverStep": {
       "$ref": "#/$defs/recordListRequiresHTTPExtract",
       "type": "object",
@@ -828,6 +912,8 @@
       "properties": {
         "type": {"enum": ["directField", "httpRedirectCapture", "httpExtract", "webViewRenderExtract", "webViewMedia"]},
         "mediaHost": {"type": ["string", "null"], "minLength": 1},
+        "embeddedPlayer": {"anyOf": [{"$ref": "#/$defs/embeddedPlayer"}, {"type": "null"}]},
+        "username": {"anyOf": [{"$ref": "#/$defs/fieldRule"}, {"type": "null"}]},
         "requires": {"anyOf": [{"$ref": "#/$defs/predicate"}, {"type": "null"}]},
         "when": {"anyOf": [{"$ref": "#/$defs/predicate"}, {"type": "null"}]},
         "field": {"type": ["string", "null"]},
@@ -837,6 +923,10 @@
         "extract": {"anyOf": [{"$ref": "#/$defs/fieldRule"}, {"type": "null"}]}
       },
       "allOf": [
+        {
+          "if": {"required": ["username"], "properties": {"username": {"not": {"type": "null"}}}},
+          "then": {"properties": {"type": {"enum": ["httpExtract", "webViewRenderExtract", "webViewMedia"]}}}
+        },
         {
           "if": {"required": ["requires"], "properties": {"requires": {"type": "object"}}},
           "then": {
@@ -860,7 +950,7 @@
               "extract": {"type": "null"}
             }
           },
-          "else": {"properties": {"mediaHost": {"type": "null"}}}
+          "else": {"properties": {"mediaHost": {"type": "null"}, "embeddedPlayer": {"type": "null"}}}
         },
         {
           "if": {"required": ["type"], "properties": {"type": {"const": "httpRedirectCapture"}}},

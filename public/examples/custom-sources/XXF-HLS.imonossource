@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 2,
+  "minEngineVersion": 15,
+  "id": "xxf_hls",
+  "name": "XXF HLS",
+  "homepage": "https://xxf.app/guides/hls-test-streams/",
+  "allowedHosts": ["xxf.app"],
+  "cloudflare": "disabled",
+  "urlLookup": {
+    "input": {
+      "page": {"from":"input","regex":"^https://xxf[.]app/guides/hls-test-streams/\\z","captureGroup":0,"required":true}
+    },
+    "endpoint": {
+      "request": {"url":"{{vars.page}}"},
+      "parser": {
+        "items": "li:has(strong):has(code)",
+        "fields": {
+          "id": {"selector":"strong","regex":"^(180p|360p)","required":true},
+          "altText": {"selector":"strong"},
+          "username": "XXF Tools",
+          "directVideoURL": {"selector":"code","regex":"^(https://xxf[.]app/samples/hls/(?:360p/)?playlist[.]m3u8)\\z","required":true}
+        },
+        "deduplicateBy": "id",
+        "emptyResult": "error"
+      }
+    }
+  }
+}

@@ -15,7 +15,10 @@ import clips from '/public/examples/custom-sources/clips.imonossource?raw';
 
 ## 必須項目
 
-定義の一番外側に [`schemaVersion`、`id`、`name`、`homepage`](/docs/custom-sources/keys#source) の 4 項目と、[表示する一覧](/docs/custom-sources/keys#feeds)を書きます。一覧は `home`、`ranking`、`search` のうち少なくとも 1 つが必要です。`account`、`urlLookup`、`relatedVideos` だけでは登録できません。
+定義の一番外側に [`schemaVersion`、`id`、`name`、`homepage`](/docs/custom-sources/keys#source) の 4 項目と、次のいずれかを書きます。
+
+- 一覧を表示するには [`home`、`ranking`、`search`](/docs/custom-sources/keys#feeds) のうち少なくとも 1 つを指定します。URL からも保存する場合は `urlLookup` を追加します。
+- [URL 検索専用のソース](/docs/custom-sources/url-lookup)には `urlLookup` を指定し、`minEngineVersion` を `15` 以上にします。ホームなどの一覧は不要です。
 
 `home` の中には取得先の `request` と読み取り方の `parser` を並べます。どちらも必須です。
 
@@ -137,7 +140,7 @@ import clips from '/public/examples/custom-sources/clips.imonossource?raw';
 
 ### 投稿者や投稿 URL から探す
 
-`account` を使うときは、一覧から投稿者名を `username` として取り出しておきます。`usernameTransforms` を省くと、入力値の前後の空白だけを取り除きます。
+`account` を使うときは一覧から投稿者名を `username` として取り出します。一覧にない場合は、エンジン 16 以降なら[再生先と一緒に詳細ページから読み取る](/docs/custom-sources/related-videos#詳細ページから投稿者名を読み取る)こともできます。`usernameTransforms` を省くと、入力値の前後の空白だけを取り除きます。
 
 `filterByUsername: true` は投稿者名を比べるときに前後の空白、先頭の `@`、英字の大小を無視します。一致する作品が 1 件もないときは全件を残すため、厳密な絞り込みには使えません。
 
@@ -162,7 +165,9 @@ import clips from '/public/examples/custom-sources/clips.imonossource?raw';
 }
 ```
 
-これも `fragments.listing` がある定義への追加例です。`urlLookup` は接続テストや CLI で試せます。定義に書いても、通常の「保存」タブに貼り付けた URL の処理先には自動で加わりません。
+[検索とページ送りの定義](/docs/custom-sources/feed)にこの例を追加すると、`fragments.listing` を再利用できます。上の URL を入力すると、`https://clips.example/by-id/101` の応答をホームと同じ方法で読み取ります。既存の一覧に `urlLookup` を加えるだけなら `minEngineVersion` を 15 に上げる必要はありません。
+
+iMons の「保存」で使うには、[「ソースを選んで開く」](/docs/custom-sources/url-lookup)を押します。接続テストや CLI では定義によって ID だけでも検索できますが、「保存」では公開 URL が必要です。
 
 ### 動画詳細の「他の動画」を指定する
 
@@ -205,6 +210,10 @@ import clips from '/public/examples/custom-sources/clips.imonossource?raw';
 | 10 | `playback` の `webPage`・`sharedLink`、動画解決の `webViewMedia` |
 | 11 | `fragments`、`closedAnchorIndex`、`requireExactPageSize`、`itemHydration.when`、`videoResolver[].requires`、`isTextContentType`、`isXPostURL`、`urlQueryItem`、`jsonQuery`、カスタムソースの共有フォルダ、iMons の「Xで開く」で使う [`postURLResolver`](/docs/custom-sources/playback#元の投稿を-x-で開く) |
 | 12 | 「他の動画」の取得元を指定する [`relatedVideos`](/docs/custom-sources/keys#relatedVideos)（`account`・`endpoint`・`x`・`disabled`） |
+| 13 | [`webViewMedia` の `mediaHost`](/docs/custom-sources/playback#配信元が切り替わる場合) またはそのホストの許可判定、`httpRedirectCapture` の `redirect.hosts` でのワイルドカード |
+| 14 | 画像や動画の配信元に参照元を送る [`mediaOriginHost`](/docs/custom-sources/requests#配信元に参照元を送る) |
+| 15 | `home`、`ranking`、`search` がない [URL 検索専用のソース](/docs/custom-sources/url-lookup) |
+| 16 | [次ページの URL をたどる `pagination.followNextLink: true`](/docs/custom-sources/pagination#次ページの-url-をたどる)、[埋め込みプレイヤーの `videoResolver[].embeddedPlayer`](/docs/custom-sources/playback#埋め込みプレイヤーから探す)、[詳細の投稿者名を読む `videoResolver[].username`](/docs/custom-sources/related-videos#詳細ページから投稿者名を読み取る) |
 
 ## エディタで構造を検査する
 

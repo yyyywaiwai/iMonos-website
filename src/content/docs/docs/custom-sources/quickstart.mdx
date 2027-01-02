@@ -21,7 +21,7 @@ import response from '/public/examples/custom-sources/clips.txt?raw';
 
 ## 1. 作品 1 件の範囲を決める
 
-一覧ページの HTML では、作品ごとに `<article class="clip">` が繰り返されています。両方に共通する `article.clip` を指定すると、2 件をまとめて選べます。
+一覧ページの HTML には作品ごとに `<article class="clip">` があります。両方に共通する `article.clip` を指定すると、2 件をまとめて選べます。
 
 <figure class="clip-map not-content">
   <figcaption>点線の枠が `article.clip` の範囲です。枠の中から画像とリンクを 1 組ずつ読み取ります。</figcaption>
@@ -41,7 +41,7 @@ import response from '/public/examples/custom-sources/clips.txt?raw';
 
 <Code code={response} lang="html" title="clips.html" />
 
-作品の ID は `article` 自身の `data-id`、画像と動画のリンクはその内側の `img` と `a` にあります。`101` や `102` のように作品ごとに変わる値は、選ぶ条件に含めません。
+作品の ID は `article` 自身の `data-id`、画像と動画のリンクはその内側の `img` と `a` にあります。`101` や `102` のように作品ごとに変わる値は選ぶ条件に含めません。
 
 ## 2. 読み取り方を JSON に書く
 
@@ -60,7 +60,7 @@ import response from '/public/examples/custom-sources/clips.txt?raw';
 | `thumbnailURL` | `img` の `src` 属性 | `/images/101.jpg` |
 | `directVideoURL` | `a[href]` の `href` 属性 | `/media/101.mp4` |
 
-`selector` を省いた場合の読み取り先は、今選んでいる要素自身です。`attr` を省くと要素の文字を読みます。この例では同じリンクから、`altText` には「朝の海」、`directVideoURL` には `href` の値を取り出しています。
+`selector` を省くと今選んでいる要素自身が読み取り先になります。`attr` を省くと要素の文字を読みます。この例では同じリンクから、`altText` には「朝の海」、`directVideoURL` には `href` の値を取り出しています。
 
 ## 3. BirdSmith で 2 件の結果を確かめる
 
@@ -84,7 +84,7 @@ import response from '/public/examples/custom-sources/clips.txt?raw';
 
 ## コマンドで確認する場合
 
-`monos-source-cli` が使える場合は、保存した 2 ファイルのあるフォルダで次のコマンドを実行します。`validate` は定義を検査し、`test` は指定した HTML をサイトの応答として読みます。
+`monos-source-cli` が使える場合は 2 つのファイルを保存したフォルダで次のコマンドを実行します。`validate` は定義を検査し、`test` は指定した HTML をサイトの応答として読みます。
 
 ```sh
 monos-source-cli validate clips.imonossource --origin custom --lang ja

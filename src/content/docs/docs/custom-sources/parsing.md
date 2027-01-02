@@ -258,7 +258,7 @@ variants[?type=='video/mp4'] | maxBy(bitrate) | url
 
 ## 条件と重複の判定
 
-[条件式](/docs/custom-sources/keys#predicate)は、判定する対象によって書く場所が変わります。`field` には `{{}}` を付けずに変数名を書いてください。
+[条件式](/docs/custom-sources/keys#predicate)は判定する対象によって書く場所が変わります。`field` には `{{}}` を付けずに変数名を書いてください。
 
 | 書く場所 | 条件を満たさなかったとき |
 | --- | --- |

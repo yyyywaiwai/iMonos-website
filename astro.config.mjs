@@ -50,6 +50,7 @@ export default defineConfig({
           label: "iMons で使う",
           items: [
             "docs/custom-sources/import",
+            "docs/custom-sources/url-lookup",
             "docs/custom-sources/related-videos",
             "docs/custom-sources/shared-folders",
             "docs/custom-sources/troubleshooting",

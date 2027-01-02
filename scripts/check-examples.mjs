@@ -5,10 +5,12 @@ const cwd = new URL("../public/examples/custom-sources/", import.meta.url);
 const cli = process.env.MONOS_SOURCE_CLI || "monos-source-cli";
 const run = (...args) => JSON.parse(execFileSync(cli, args, { cwd, encoding: "utf8" }));
 
-for (const name of ["clips", "feed", "related", "folders"]) {
+const lookupSamples = ["WPT-Media", "XXF-HLS"];
+for (const name of ["clips", "feed", "related", "folders", ...lookupSamples]) {
   const result = run("validate", `${name}.imonossource`, "--origin", "custom", "--json");
   assert.equal(result.valid, true);
-  assert.deepEqual(result.issues, []);
+  assert.deepEqual(result.issues.map((issue) => issue.code),
+    lookupSamples.includes(name) ? ["missingThumbnail"] : [], name);
 }
 
 function test(name, path, response, ...options) {

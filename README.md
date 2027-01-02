@@ -48,13 +48,17 @@ public/             そのまま配信される静的ファイル（画像・_he
 
 操作画面はサンプルデータで撮影し、個人情報が写っていないことを確認してから `src/assets/sources/` に WebP 形式で保存します。MDX では `SourceScreens.astro` の `steps` に `['overview', '「一覧を試す」を押す', 37.5]` のような配列を画面ごとに渡します。順に、拡張子を除いたファイル名、操作の説明、目印の位置（画像の上端からの割合を % で指定）です。
 
-エンジン 12 以降の `monos-source-cli` があれば、次のコマンドで定義を検査できます。一覧・ページ送り・再生先の確認には保存した応答を使うため、外部サイトには接続しません。「他の動画」のテストではホームで読み取った動画 ID を専用 URL に渡します。
+ガイドは定義形式 v2、エンジン 16 に対応しています。JSON Schema は iMonos の `.devin/skills/imonos-custom-source/references/source-definition.schema.json` と照合し、配布用ではエンジン 13 未満の `mediaHost` と `redirect.hosts` のワイルドカードも検査します。
+
+配布用のサンプルはエンジン 15 以降の `monos-source-cli` で検査できます。一覧・ページ送り・再生先の確認には保存した応答を使うため、外部サイトには接続しません。「他の動画」のテストではホームで読み取った動画 ID を専用 URL に渡します。
 
 ```bash
 npm run check:examples
 # CLI にパスが通っていない場合
 MONOS_SOURCE_CLI=/path/to/monos-source-cli npm run check:examples
 ```
+
+URL 検索専用の `WPT-Media` と `XXF-HLS` は、定義が有効で、警告が `missingThumbnail` だけであることを検査します。動画の候補も確認する場合は、[URL 検索のガイド](src/content/docs/docs/custom-sources/url-lookup.mdx)にある URL で各サイトに接続します。
 
 ### URL について
 

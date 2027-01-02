@@ -22,6 +22,12 @@ const sources = [
   { name: "gofile douga", href: "https://gofile-douga.com" },
   { name: "TwiXive", href: "https://twixive.net" },
   { name: "Linkex douga", href: "https://linkex-douga.com" },
+  { name: "85po", href: "https://www.85po.com" },
+  { name: "MissAV", href: "https://missav.ws" },
+  { name: "XVIDEOS", href: "https://www.xvideos.com" },
+  { name: "Pornhub", href: "https://www.pornhub.com" },
+  { name: "Supjav", href: "https://supjav.com" },
+  { name: "Xぴんく", href: "https://xpink-video.com" },
 ];
 
 const guides = [
@@ -30,6 +36,7 @@ const guides = [
   { slug: "form", label: "iMons で作成・編集する" },
   { slug: "quickstart", label: "サンプルを使って JSON を書く" },
   { slug: "import", label: "受け取ったソースを取り込む" },
+  { slug: "url-lookup", label: "投稿の URL から動画を選んで保存する" },
 ];
 
 const features = [
@@ -144,10 +151,10 @@ const sectionTitle = "text-[clamp(1.625rem,4vw,2.5rem)] leading-snug font-semibo
         <div>
           <h2 id="sources-title" class="text-lg font-semibold">公式コンテンツソース</h2>
           <p class="mt-2 text-sm leading-6 text-muted-foreground">
-            検索は monsnode、ランキングは Twitter動画保管庫を除く {sources.length - 1} サイトで使えます。
+            検索は monsnode、85po、MissAV、XVIDEOS、Pornhub、Supjav で使えます。ランキングは Twitter動画保管庫を除く {sources.length - 1} サイトに対応しています。
           </p>
         </div>
-        <ul class="grid grid-cols-2 gap-x-3 sm:grid-cols-[repeat(5,max-content)] sm:justify-between" role="list">
+        <ul class="grid grid-cols-2 gap-x-3 sm:grid-cols-[repeat(4,max-content)] sm:justify-between" role="list">
           {sources.map(({ name, href }) => (
             <li>
               <a href={href} target="_blank" rel="noreferrer" class="inline-flex min-h-11 items-center gap-1 text-sm transition-colors hover:text-primary">
@@ -168,7 +175,7 @@ const sectionTitle = "text-[clamp(1.625rem,4vw,2.5rem)] leading-snug font-semibo
             いつも見るサイトを<br />iMons に追加
           </h2>
           <p class="mt-5 max-w-lg leading-8 text-muted-foreground">
-            BirdSmith は iMons 用のソースを作るアプリです。ブラウザで動画の一覧を選ぶか、AI アシスタントにサイトの解析を頼んで下書きを作ります。ページ送りと本編の再生を試してから iMons に取り込み、検索や「他の動画」の設定を編集できます。
+            BirdSmith は iMons 用のソースを作るアプリです。ブラウザで動画の一覧を選ぶか、AI アシスタントにサイトの解析を頼んで下書きを作ります。iMons に取り込んだ後は、ソースに応じてホームや検索から動画を探したり、投稿の URL を貼り付けて保存する動画を選んだりできます。
           </p>
           <ul class="mt-6 divide-y divide-border border-y border-border" role="list">
             {guides.map(({ label, slug }) => (
@@ -203,7 +210,7 @@ const sectionTitle = "text-[clamp(1.625rem,4vw,2.5rem)] leading-snug font-semibo
             「保存」タブの「DL済み」で「＋」を押し、共有リンクを貼り付けます。フォルダ内の動画をプレビューして、必要なものだけをまとめてダウンロードできます。
           </p>
           <p class="mt-3 max-w-lg leading-8 text-muted-foreground">
-            ソースの登録は不要です。Linkex を使う場合は、先に iMons の設定からサインインしてください。
+            ソースの登録は不要です。Linkex は iMons の設定でサインインするか、「Linkex API（ベータ）」をオンにして使います。
           </p>
           <a href={`${docs}/shared-folders`} class={cn(textLink, "mt-3")}>
             共有リンクから保存する手順

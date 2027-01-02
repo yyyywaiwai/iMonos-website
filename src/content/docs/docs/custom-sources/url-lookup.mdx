@@ -1,0 +1,94 @@
+---
+title: 投稿の URL から動画を選んで保存する
+description: iMons の「ソースを選んで開く」で送信先を確認し、必要な動画だけを保存します。MP4 と HLS のサンプルで、URL 検索専用のソースの作り方も試せます。
+sidebar:
+  label: URL から動画を保存
+---
+
+import { Code, Tabs, TabItem } from '@astrojs/starlight/components';
+import Screens from '@/components/SourceScreens.astro';
+import mp4 from '/public/examples/custom-sources/WPT-Media.imonossource?raw';
+import hls from '/public/examples/custom-sources/XXF-HLS.imonossource?raw';
+
+「保存」タブで投稿や一覧の URL を貼り付け、「ソースを選んで開く」を押すと、そのページから保存する動画を選べます。通常の「ダウンロード」を押しても、iMons はカスタムソースに URL を送りません。
+
+## iMons で動画を選ぶ
+
+そのサイトの URL 検索に対応したソースを[取り込んで有効にします](/docs/custom-sources/import)。手元にソースがない場合は、下の[サンプル](#サンプルで試す)で試せます。
+
+「保存」に入力できるのは公開ページの URL（HTTP・HTTPS、UTF-8 で 4,096 バイト以内）です。投稿 ID だけの入力や、ユーザー名やパスワードを含む URL は使えません。ソースが実際に接続する先は公開 HTTPS に限ります。
+
+1. 「保存」→「DL済み」→「＋」を押します。「URLからダウンロード」に投稿や一覧の URL を貼り付け、保存先を確認します。
+2. 「ソースを選んで開く」を押します。候補ごとに「送信先」を確認し、「ほかの許可ホスト」が表示されたらそちらも確認します。使うソースを 1 つ選びます。
+3. 最初はすべての動画にチェックが付いています。不要な動画のチェックを外すか、「全解除」を押して必要な動画だけを選び、件数を確認して「ダウンロード」を押します。
+
+<Screens eager steps={[
+  ['lookup-input', 'URL を貼り付けて「ソースを選んで開く」を押す', 51.5],
+  ['lookup-source', '送信先を確認し、ここでは「WPT Media」を選ぶ', 38],
+  ['lookup-selection', '2 件から 1 件だけ選び、ダウンロードする', 91.5],
+]} />
+
+画面の例では同じ URL に対応したソースを 2 つ登録しています。**ソースを選ぶまでは通信しません。** ソースを選ぶと、iMons は入力された URL やそこから抜き出した値を使って動画を探します。設定によっては、貼り付けた URL とは別のサイトにその情報を送ることがあります。
+
+保存候補に出るのは検索結果の 1 ページ目の動画だけです。動画の URL を調べるための追加通信は「ダウンロード」を押した後に、選んだ動画についてだけ行います。リモートに保存する場合も端末に動画 1 本分の空き容量が必要です。
+
+Linkex や Gofile の共有リンクなら、ソースを選ばずに[「動画を選択」](/docs/custom-sources/shared-folders)を押します。
+
+## サンプルで試す
+
+次のどちらかの定義ファイルを iMons に取り込み、対応する URL を末尾の `/` までコピーして使います。ファイルに動画は含まれていません。ソースを選ぶと実際の公開サイトに接続します。
+
+<a href="/examples/custom-sources/WPT-Media.imonossource" download>WPT Media の定義ファイル</a>では、途中で緑に変わる映像と白い画面の MP4 が 1 本ずつ表示されます。
+
+```text
+https://wpt.live/media/
+```
+
+<a href="/examples/custom-sources/XXF-HLS.imonossource" download>XXF HLS の定義ファイル</a>では、180p と 360p の HLS を選べます。どちらも [MP4 として保存](/docs/custom-sources/playback#ダウンロードもできるようにするには)します。
+
+```text
+https://xxf.app/guides/hls-test-streams/
+```
+
+どちらの定義もサムネイルを指定していないため、取り込み時に「thumbnailURL がありません」と警告が出ます。CLI での診断名は `missingThumbnail` です。動画はタイトルで選んでください。
+
+<Screens steps={[
+  ['lookup-import', 'iMons で警告の内容と通信先を確認する', 29.5],
+  ['lookup-preview', 'BirdSmith のプレビューで 2 件の結果を確認する', 20.5],
+]} />
+
+この 2 つは URL 検索専用なので、ホームには表示されません。エンジン 14 以前の iMons に戻す予定があれば、[旧版に戻す前の手順](/docs/custom-sources/import#古いバージョンに戻す前に)を確認してください。
+
+## URL 検索専用のソースを作る
+
+ホーム・ランキング・キーワード検索を使わない場合は、`schemaVersion` を `2` のまま、`minEngineVersion` を `15` 以上にして [`urlLookup`](/docs/custom-sources/keys#urlLookup) を指定します。既存の一覧に追加する場合は、[一覧と読み取り方を共有する例](/docs/custom-sources/definition#投稿者や投稿-url-から探す)も参照してください。
+
+<Tabs>
+  <TabItem label="MP4">
+    <Code code={mp4} lang="json" title="WPT-Media.imonossource" />
+  </TabItem>
+  <TabItem label="HLS">
+    <Code code={hls} lang="json" title="XXF-HLS.imonossource" />
+  </TabItem>
+</Tabs>
+
+WPT Media は貼り付けた URL から次の順で動画を探します。
+
+1. `urlLookup.input.page` で入力が `https://wpt.live/media/` と一致するか調べます。`required: true` なので、一致しなければ候補に出ません。
+2. `captureGroup: 0` で一致した URL 全体を取り出し、`request.url` の `{{vars.page}}` に入れてページを取得します。
+3. `parser.items` で 2 本の MP4 へのリンクを選び、`fields` で各リンクの `href` から `directVideoURL` と作品の `id` を取り出します。
+
+URL 検索専用のソースには動画の直接リンクを取得する設定が必要です。`parser` か有効な[詳細補完](/docs/custom-sources/pagination)で `directVideoURL` を取り出すか、[`videoResolver`](/docs/custom-sources/playback) で動画の URL を探します。ページ内再生（`webPage`）、再生専用の共有リンク（`sharedLink`）、共有フォルダ（`sharedFolder`）は対象外です。
+
+## 保存せずに結果を確かめる
+
+iMons の「接続テスト」で「URLから動画を探す」を選び、「テスト用の投稿URLまたはID」に入力して「接続を試す」を押します。[BirdSmith のプレビュー](/docs/custom-sources/builder#url-検索を試す)や、次のコマンドでも試せます。
+
+```sh
+monos-source-cli test WPT-Media.imonossource --origin custom \
+  --endpoint urlLookup --input https://wpt.live/media/ --resolve-first
+```
+
+`page.itemCount` が `2` なら、2 件の動画を読み取れています。`resolvedVideo.url` は先頭の MP4 の URL です。動画本体は保存しません。
+
+候補が出ない、または保存が途中で止まった場合は、[URL とソースの設定を確認](/docs/custom-sources/troubleshooting#url-から動画を保存できない)してください。

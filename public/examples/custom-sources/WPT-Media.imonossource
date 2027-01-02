@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 2,
+  "minEngineVersion": 15,
+  "id": "wpt_media",
+  "name": "WPT Media",
+  "homepage": "https://wpt.live/media/",
+  "allowedHosts": ["wpt.live"],
+  "cloudflare": "disabled",
+  "urlLookup": {
+    "input": {
+      "page": {"from": "input", "regex": "^https://wpt\\.live/media/\\z", "captureGroup": 0, "required": true}
+    },
+    "endpoint": {
+      "request": {"url": "{{vars.page}}"},
+      "response": {"type": "html"},
+      "parser": {
+        "items": "li.file a[href='green-at-15.mp4'], li.file a[href='white.mp4']",
+        "emptyResult": "error",
+        "fields": {
+          "directVideoURL": {"attr": "href", "required": true},
+          "id": {"from": "directVideoURL", "regex": "^([a-z0-9-]+)\\.mp4\\z", "required": true},
+          "username": "WPT",
+          "altText": {
+            "from": "id",
+            "transforms": [
+              {"type": "replace", "from": "green-at-15", "to": "15秒で緑に切り替わる映像（30秒）"},
+              {"type": "replace", "from": "white", "to": "白い画面（10秒）"}
+            ]
+          }
+        },
+        "deduplicateBy": "id"
+      }
+    }
+  }
+}

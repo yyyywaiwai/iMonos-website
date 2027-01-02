@@ -18,7 +18,7 @@ iMons の動画の詳細画面や「リンクを確認」に、同じ投稿者�
 - **iMons**：「設定」→「カスタムコンテンツソース」で登録済みのソースを選び、「ビジュアルエディタで編集」を押します。[フォームで作成](/docs/custom-sources/form)したときは、登録前の「ソースを確認」からも開けます。
 - **BirdSmith**：「ソースの概要」で「名前や設定を変更」を押します。コードの編集画面では「ビジュアルエディタ」（狭い画面では「項目編集」）を選びます。
 
-**「専用 URL」から別の方法に切り替えて反映すると、専用の取得先と抽出ルールが削除されます。** 残したい場合は、先に[ソースファイルを保存](/docs/custom-sources/import#上書きするか別のソースとして残すか)してください。切り替えを確定するには「変更時に専用 URL と抽出ルールを削除する」をオンにします。
+**「専用 URL」から別の方法に切り替えて反映すると、専用の取得先と抽出ルールが削除されます。** 残したい場合は先に[ソースファイルを保存](/docs/custom-sources/import#上書きするか別のソースとして残すか)してください。切り替えを確定するには「変更時に専用 URL と抽出ルールを削除する」をオンにします。
 
 「編集項目を選ぶ」→「他の動画」→「取得方法」で、次のいずれかを選びます。
 
@@ -64,6 +64,30 @@ HTML で `<span class="author">alice</span>` から投稿者名を読む場合�
 - **iMons**：「ソースを確認」で「他の動画の取得元」と通信先を見ます。登録済みなら「保存」、新規なら「インストール」を押します。
 - **BirdSmith**：編集画面で「保存」を押します。
 
+### 詳細ページから投稿者名を読み取る
+
+一覧には作品名しかなく、詳細ページに投稿者名がある場合は、再生先を探すときに投稿者名も読み取れます。一覧の全作品について詳細ページを開く必要はありません。
+
+1. 同じサイトの投稿者別一覧（`account`）と、詳細ページから再生先を探す手順を設定します。新しく追加した場合は、いったん「反映」を押してビジュアルエディタを開き直します。
+2. 「動画の解決」で「詳細の投稿者名」を指定します。JSON なら `author.name` のようなパス、HTML なら `.author` のような CSS セレクターを入力します。要素のテキストを使うときは属性を空欄にします。
+3. iMons で作品を開き、再生先が見つかった後に「自動」または「このサイトの投稿者」で同じ人の動画が表示されるか確認します。
+
+JSON で書く場合は `minEngineVersion` を `16` 以上にして、`videoResolver` の該当する手順に [`username`](/docs/custom-sources/keys#videoResolverStep.username) を追加します。たとえば、動画の URL と投稿者名を 1 回の応答から取り出す設定は次のとおりです。
+
+```json
+{
+  "type": "httpExtract",
+  "request": { "url": "{{item.detailURL}}" },
+  "response": { "type": "json" },
+  "extract": { "path": "media.url" },
+  "username": { "path": "author.name" }
+}
+```
+
+この指定は `httpExtract`、`webViewRenderExtract`、`webViewMedia` で使えます。一覧の投稿者名が優先され、詳細から名前が取れなくても動画の再生は続きます。先に直接リンクが見つかって詳細ページを開かなかった場合は、投稿者名も読み取りません。
+
+詳細から取得した名前は同じサイトの投稿者別一覧にだけ使います。「X の投稿者」や「専用 URL」には渡しません。
+
 ## 専用 URL の定義例
 
 ここでは、ホームで「朝の海」を開くと、おすすめに「星空の湖」が出るようにします。
@@ -74,11 +98,11 @@ HTML で `<span class="author">alice</span>` から投稿者名を読む場合�
   <li><small>「他の動画」の結果</small><strong>星空の湖</strong><code>id: 103</code></li>
 </ol>
 
-定義形式は `schemaVersion: 2` のままです。「自動」以外を選ぶと、ビジュアルエディタが必要に応じて `minEngineVersion` を `12` に引き上げます。JSON を手で書く場合も、[`relatedVideos`](/docs/custom-sources/keys#relatedVideos) を指定するときは `12` 以上が必要です。`relatedVideos.endpoint` は `mode` が `endpoint` のときだけ指定します。
+定義形式は `schemaVersion: 2` のままです。「自動」以外を選ぶと、ビジュアルエディタが必要に応じて `minEngineVersion` を `12` 以上に引き上げます。JSON を手で書く場合も、[`relatedVideos`](/docs/custom-sources/keys#relatedVideos) を指定するときは `12` 以上が必要です。`relatedVideos.endpoint` は `mode` が `endpoint` のときだけ指定します。
 
 <Code code={definition} lang="json" title="related.imonossource" />
 
-ホームとおすすめの応答は、どちらも `videos` に作品が並ぶため、`fragments.listing` の読み取り方を共用しています。専用 URL のパスには `{{shortId|urlencode}}` を使います。ビジュアルエディタで新しく URL を入力するときは、値が自動でエンコードされるので `{{shortId}}` だけで構いません。
+ホームもおすすめも応答の `videos` に作品が並ぶので、`fragments.listing` で読み取り方を共通にしています。専用 URL のパスには `{{shortId|urlencode}}` を使います。ビジュアルエディタで新しく URL を入力するときは、値が自動でエンコードされるので `{{shortId}}` だけで構いません。
 
 専用 URL に投稿者名も使う場合は、名前がないときに空欄でよければ `{{username?|urlencode}}` と書きます。`account.usernameTransforms` は専用 URL には適用されません。
 
@@ -86,7 +110,7 @@ HTML で `<span class="author">alice</span>` から投稿者名を読む場合�
 
 1. <a href="/examples/custom-sources/related.imonossource" download="related.imonossource">定義を保存</a>し、BirdSmith の「ファイルを読み込む」で `related.imonossource` を開きます。
 2. 「プレビュー」で「ローカル」を選び、下の表の URL と応答を登録します。メソッドはどちらも `GET` です。2 件目には「追加レスポンス」を使います。
-3. 「取得先」を「ホーム」にして実行し、「朝の海」が出ることを確認します。`page-1.json` で「朝の海」の `id` は `101` です。次の手順では iMons が使う `custom.sample_related-101` ではなく、サイト側の `101` を使います。
+3. 「取得先」を「ホーム」にして実行し、「朝の海」が出ることを確認します。`page-1.json` で「朝の海」の `id` は `101` です。次の手順では iMons が使う `custom.sample_related-101` ではなくサイト側の `101` を使います。
 4. 「取得先」を「他の動画」に切り替え、「動画 ID」に `101` を入力して実行します。「星空の湖」が 1 件表示されれば、作品 ID を専用 URL に渡せています。
 
 | 取得先の HTTPS URL | 保存する応答 |

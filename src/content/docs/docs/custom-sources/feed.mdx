@@ -32,6 +32,8 @@ import second from '/public/examples/custom-sources/page-2.json?raw';
 
 `after-102` はサイトが発行した文字列です。末尾の数字を増やしたり、最後の作品 ID から作ったりせず、そのまま次のリクエストの `cursor` に渡します。2 ページ目では `nextCursor` が `null` になるので、ここで終わりです。
 
+応答に `after-102` のような値ではなく `/api/videos?after=102` のようなリンクがある場合は、[次ページの URL をたどる方法](/docs/custom-sources/pagination#次ページの-url-をたどる)を使えます。
+
 ## ホームと検索で同じ読み取り方を使う
 
 この例では検索するときだけ `q` に検索語を入れて送ります。応答の読み方とページ送りは `fragments.listing` にまとめ、`home` と `search.endpoint` から `$ref` で参照します。`fragments` を使うので `minEngineVersion` は `11` です。
@@ -72,7 +74,7 @@ import second from '/public/examples/custom-sources/page-2.json?raw';
   ['feed-next', '「星空の湖」だけが出れば成功', 63],
 ]} />
 
-検索も試すには、検索語に `sea` を入れ、同じファイルを次の URL に割り当てます。
+検索も試すには検索語に `sea` を入れ、同じファイルを次の URL に割り当てます。
 
 ```text
 https://clips.example/api/videos?q=sea
